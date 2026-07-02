@@ -10,8 +10,6 @@ from src.RAG_Pipeline.components.data_ingestion import DataIngestion
 
 
 
-
-
 if __name__ == "__main__":
     logging.info("---------------- Application Started -------------------")
     try:
@@ -49,4 +47,5 @@ if __name__ == "__main__":
 
     except Exception as e:
         raise CustomException(e, sys)
+
 
