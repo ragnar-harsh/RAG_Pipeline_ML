@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import List
 import json
 
+from pathlib import Path
 
 from src.RAG_Pipeline.exception import CustomException
 from src.RAG_Pipeline.logger import logging
@@ -29,13 +30,13 @@ class DataTransformationConfig:
 class DataTransformation:
 
     def __init__(self):
-        # pass
-        self.data_transformation_config = DataTransformation()
+        pass
+        # self.data_transformation_config = DataTransformation()
 
     
 
 
-    def create_chunks_by_title(elements, max_chars = 3000, new_chunk_start_after = 2400, merge_chunks_under_chars = 500 ):
+    def create_chunks_by_title(self, elements, max_chars = 3000, new_chunk_start_after = 2400, merge_chunks_under_chars = 500 ):
         """Creating Intelligent chunks using title based strategy"""
 
         try:
@@ -58,7 +59,7 @@ class DataTransformation:
 
 
 
-    def get_chunk_detail(chunks, idx):
+    def get_chunk_detail(self, chunks, idx):
         '''Find Chunk details through Index'''
         try:
             # pass
@@ -72,7 +73,7 @@ class DataTransformation:
 
 
 
-    def seperate_content_types(chunk):
+    def seperate_content_types(self, chunk):
         """Analyze what type of content are in a Chunk"""
 
         try:
@@ -111,7 +112,7 @@ class DataTransformation:
 
 
 
-    def create_AI_enhanced_summary(text: str, tables: List[str], images: List[str], model='deepseek-v3.1:671b-cloud', temp = 0) -> str:
+    def create_AI_enhanced_summary(self, text: str, tables: List[str], images: List[str], model='deepseek-v3.1:671b-cloud', temp = 0) -> str:
         """Create AI Enhanced Summary for Mixed Content"""
 
         try:
@@ -252,4 +253,40 @@ class DataTransformation:
             raise CustomException(e, sys)
     
 
+
+    def export_chunks_to_json(self, chunks, file_name="export_chunks.json"):
+        try:
+            """Export Processed chunks to clean JSON Format"""
+
+            logging.info('Exporting Processed chunks to clean JSON Format')
+            export_data = []
+
+            for i, doc in enumerate(chunks):
+                chunk_data = {
+                    "chunk_id": i + 1,
+                    "enhanced_content": doc.page_content,
+                    "metadata": {
+                        "original_content": json.loads(doc.metadata.get("original_content", "{}"))
+                    }
+                }
+
+                export_data.append(chunk_data)
+
+            target_dir = Path.cwd() / 'artifacts' 
+
+            file_path = target_dir / file_name
+
+            target_dir.mkdir(parents=True, exist_ok=True)
+
+
+            # Save to File
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(export_data, f, indent=2, ensure_ascii=False)
+
+            logging.info(f" Exported {len(export_data)} chunks to {file_name}")
+
+            return export_data
+        
+        except Exception as e:
+            raise CustomException(e, sys)
 

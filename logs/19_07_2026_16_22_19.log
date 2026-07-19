@@ -1,0 +1,125 @@
+[ 2026-07-19 16:22:41,384 ] 92 uvicorn.error - INFO - Started server process [9748]
+[ 2026-07-19 16:22:41,391 ] 48 uvicorn.error - INFO - Waiting for application startup.
+[ 2026-07-19 16:22:41,393 ] 66 root - INFO - ---------------- Application Started -------------------
+[ 2026-07-19 16:22:41,393 ] 62 uvicorn.error - INFO - Application startup complete.
+[ 2026-07-19 16:22:41,400 ] 101 root - INFO - Processing file: NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:22:41,401 ] 31 root - INFO - Extracting elements from pdf using Unstructured - temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:22:41,435 ] 13 pikepdf._core - INFO - pikepdf C++ to Python logger bridge initialized
+[ 2026-07-19 16:22:43,312 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/unstructuredio/yolo_x_layout/resolve/main/yolox_l0.05.onnx "HTTP/1.1 302 Found"
+[ 2026-07-19 16:22:43,313 ] 904 huggingface_hub.utils._http - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[ 2026-07-19 16:22:44,166 ] 63 unstructured_inference - INFO - Reading PDF for file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf ...
+[ 2026-07-19 16:23:01,190 ] 183 unstructured_inference - INFO - Loading the Table agent ...
+[ 2026-07-19 16:23:01,837 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+[ 2026-07-19 16:23:02,145 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 16:23:02,200 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/preprocessor_config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 16:23:02,206 ] 100 unstructured_inference - INFO - Loading table structure model to cpu...
+[ 2026-07-19 16:23:02,656 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 16:23:02,722 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 16:23:03,168 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/model.safetensors "HTTP/1.1 302 Found"
+[ 2026-07-19 16:23:03,723 ] 114 unstructured_inference - INFO - Table model successfully loaded to cpu
+[ 2026-07-19 16:23:31,665 ] 44 root - INFO - Extracted Elements -- 173
+[ 2026-07-19 16:23:31,672 ] 86 root - INFO - Counter({'NarrativeText': 74, 'ListItem': 35, 'Title': 25, 'Text': 19, 'Footer': 6, 'Formula': 5, 'Image': 3, 'Table': 3, 'FigureCaption': 2, 'Header': 1})
+[ 2026-07-19 16:23:31,673 ] 105 root - INFO - Found: 3 Images
+[ 2026-07-19 16:23:31,673 ] 106 root - INFO - Found: 3 Tables
+[ 2026-07-19 16:23:31,676 ] 42 root - INFO - Creating Intelligent chunks using title based strategy || Elements || [<unstructured.documents.elements.Title object at 0x00000214068AAD60>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AAEB0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AAAC0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AABA0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AAF90>, <unstructured.documents.elements.Text object at 0x00000214068AAF20>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB1C0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB070>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB0E0>, <unstructured.documents.elements.Title object at 0x00000214068AB2A0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB380>, <unstructured.documents.elements.Title object at 0x00000214068AB4D0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB5B0>, <unstructured.documents.elements.Title object at 0x00000214068AB3F0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB700>, <unstructured.documents.elements.Text object at 0x00000214068AB7E0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB8C0>, <unstructured.documents.elements.Text object at 0x00000214068ABA10>, <unstructured.documents.elements.Text object at 0x00000214068ABAF0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABBD0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABB60>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AACF0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB000>, <unstructured.documents.elements.Title object at 0x00000214068AB150>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB310>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB540>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB690>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB850>, <unstructured.documents.elements.Title object at 0x00000214068ABA80>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABC40>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABD20>, <unstructured.documents.elements.Title object at 0x00000214068ABEE0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABE00>, <unstructured.documents.elements.Footer object at 0x0000021406A176B0>, <unstructured.documents.elements.Image object at 0x00000214068D01A0>, <unstructured.documents.elements.FigureCaption object at 0x00000214068D0440>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AADD0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB230>, <unstructured.documents.elements.Title object at 0x00000214068AB620>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB930>, <unstructured.documents.elements.Title object at 0x00000214068ABCB0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABE70>, <unstructured.documents.elements.Footer object at 0x00000214069484B0>, <unstructured.documents.elements.Text object at 0x00000214069EF620>, <unstructured.documents.elements.Text object at 0x00000214069EF4D0>, <unstructured.documents.elements.Image object at 0x0000021406885310>, <unstructured.documents.elements.Image object at 0x0000021406885090>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AAE40>, <unstructured.documents.elements.Text object at 0x00000214068AB770>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABF50>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFEE0>, <unstructured.documents.elements.Formula object at 0x00000214068D17F0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFD20>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFC40>, <unstructured.documents.elements.Title object at 0x00000214069EFB60>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFA80>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF9A0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF850>, <unstructured.documents.elements.Text object at 0x00000214069EF700>, <unstructured.documents.elements.Formula object at 0x0000021406885BD0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AAB30>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB9A0>, <unstructured.documents.elements.Title object at 0x00000214069EFF50>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFE00>, <unstructured.documents.elements.ListItem object at 0x00000213C6DCEFD0>, <unstructured.documents.elements.ListItem object at 0x0000021406747100>, <unstructured.documents.elements.ListItem object at 0x00000213C6DF1A30>, <unstructured.documents.elements.Title object at 0x00000214069EF930>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF690>, <unstructured.documents.elements.Formula object at 0x0000021406885590>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF380>, <unstructured.documents.elements.Title object at 0x00000214069EF2A0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF1C0>, <unstructured.documents.elements.Title object at 0x00000214069EF0E0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EEF20>, <unstructured.documents.elements.Footer object at 0x00000214068C8BB0>, <unstructured.documents.elements.NarrativeText object at 0x00000214068ABD90>, <unstructured.documents.elements.Table object at 0x00000214068D3E00>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF5B0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFCB0>, <unstructured.documents.elements.Formula object at 0x0000021406826B10>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFA10>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF460>, <unstructured.documents.elements.Title object at 0x00000214069EF310>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF150>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EEE40>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EED60>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EEC10>, <unstructured.documents.elements.Text object at 0x00000214069EEB30>, <unstructured.documents.elements.NarrativeText object at 0x00000214068AB460>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EEEB0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFBD0>, <unstructured.documents.elements.Title object at 0x00000214069EF770>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EF230>, <unstructured.documents.elements.Title object at 0x00000214069EEDD0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EEAC0>, <unstructured.documents.elements.Title object at 0x00000214069EE9E0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE900>, <unstructured.documents.elements.Title object at 0x00000214069EE7B0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE660>, <unstructured.documents.elements.Formula object at 0x00000214068262C0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE510>, <unstructured.documents.elements.Title object at 0x00000214069EE3C0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE2E0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE200>, <unstructured.documents.elements.Footer object at 0x00000214068D97E0>, <unstructured.documents.elements.FigureCaption object at 0x0000021406885A90>, <unstructured.documents.elements.Table object at 0x00000214068851D0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EFE70>, <unstructured.documents.elements.Title object at 0x00000214069EF3F0>, <unstructured.documents.elements.Title object at 0x00000214069EEC80>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE970>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE6D0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE580>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE350>, <unstructured.documents.elements.Title object at 0x00000214069EE120>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EE040>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EDE80>, <unstructured.documents.elements.Text object at 0x00000214069EDDA0>, <unstructured.documents.elements.Footer object at 0x00000213C2EE44D0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069EDD30>, <unstructured.documents.elements.Table object at 0x0000021406885D10>, <unstructured.documents.elements.Text object at 0x00000214069EEA50>, <unstructured.documents.elements.Text object at 0x00000214069EE5F0>, <unstructured.documents.elements.Text object at 0x00000214069EE270>, <unstructured.documents.elements.Text object at 0x00000214069EDF60>, <unstructured.documents.elements.Text object at 0x00000214069EDCC0>, <unstructured.documents.elements.Text object at 0x00000214069EDB70>, <unstructured.documents.elements.Text object at 0x00000214069EFAF0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED9B0>, <unstructured.documents.elements.Title object at 0x00000214069ED8D0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED7F0>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED710>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED550>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED470>, <unstructured.documents.elements.NarrativeText object at 0x00000214069ED390>, <unstructured.documents.elements.Text object at 0x00000214069ED240>, <unstructured.documents.elements.Text object at 0x00000214069EDA90>, <unstructured.documents.elements.Title object at 0x00000214069ED2B0>, <unstructured.documents.elements.ListItem object at 0x000002140674E360>, <unstructured.documents.elements.ListItem object at 0x00000213C1F92E00>, <unstructured.documents.elements.ListItem object at 0x0000021406767850>, <unstructured.documents.elements.ListItem object at 0x0000021406863150>, <unstructured.documents.elements.ListItem object at 0x0000021406A17890>, <unstructured.documents.elements.ListItem object at 0x0000021406A175C0>, <unstructured.documents.elements.ListItem object at 0x00000214068E4AD0>, <unstructured.documents.elements.ListItem object at 0x00000214068E4C90>, <unstructured.documents.elements.ListItem object at 0x00000214068DBAD0>, <unstructured.documents.elements.ListItem object at 0x00000213C07B6F90>, <unstructured.documents.elements.ListItem object at 0x0000021406721250>, <unstructured.documents.elements.ListItem object at 0x00000213C2F333E0>, <unstructured.documents.elements.ListItem object at 0x00000213C2F33330>, <unstructured.documents.elements.ListItem object at 0x00000214068D4410>, <unstructured.documents.elements.ListItem object at 0x00000214068D4550>, <unstructured.documents.elements.ListItem object at 0x000002140677BC80>, <unstructured.documents.elements.ListItem object at 0x00000214069F8FD0>, <unstructured.documents.elements.ListItem object at 0x00000214069F97D0>, <unstructured.documents.elements.ListItem object at 0x00000214069ED080>, <unstructured.documents.elements.ListItem object at 0x00000214069ECFA0>, <unstructured.documents.elements.Footer object at 0x0000021406720E90>, <unstructured.documents.elements.ListItem object at 0x00000214069ECF30>, <unstructured.documents.elements.ListItem object at 0x00000214069EEBA0>, <unstructured.documents.elements.ListItem object at 0x00000214069EE890>, <unstructured.documents.elements.ListItem object at 0x00000214069EE0B0>, <unstructured.documents.elements.ListItem object at 0x00000214069EDBE0>, <unstructured.documents.elements.ListItem object at 0x00000214069EDA20>, <unstructured.documents.elements.ListItem object at 0x00000214069ED860>, <unstructured.documents.elements.ListItem object at 0x00000214069ED630>, <unstructured.documents.elements.ListItem object at 0x00000214069ED400>, <unstructured.documents.elements.ListItem object at 0x00000214069ED160>, <unstructured.documents.elements.ListItem object at 0x00000214069ED010>, <unstructured.documents.elements.ListItem object at 0x00000214069ECDE0>, <unstructured.documents.elements.Header object at 0x00000214068DFE00>] || 2400 || 500
+[ 2026-07-19 16:23:31,678 ] 8 root - ERROR - Error occured in python script name [G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_transformation.py] line number [44] error message['<=' not supported between instances of 'list' and 'int']
+[ 2026-07-19 16:23:31,679 ] 166 root - ERROR - Error processing document: '<=' not supported between instances of 'list' and 'int'
+[ 2026-07-19 16:23:31,679 ] 8 root - ERROR - Error occured in python script name [G:\Repositories\RAG_Pipeline_ML\main.py] line number [138] error message['<=' not supported between instances of 'list' and 'int']
+[ 2026-07-19 16:23:31,680 ] 181 root - INFO - Removed temporary file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:23:31,688 ] 426 uvicorn.error - ERROR - Exception in ASGI application
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_transformation.py", line 44, in create_chunks_by_title
+    chunks = chunk_by_title(
+        elements, # The Parsed PDF elements from previous step
+    ...<2 lines>...
+        combine_text_under_n_chars=merge_chunks_under_chars # Merge tiny chunks under 500 chars
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\chunking\title.py", line 87, in chunk_by_title
+    opts = _ByTitleChunkingOptions.new(
+        combine_text_under_n_chars=combine_text_under_n_chars,
+    ...<8 lines>...
+        tokenizer=tokenizer,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\chunking\base.py", line 141, in new
+    self._validate()
+    ~~~~~~~~~~~~~~^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\chunking\title.py", line 164, in _validate
+    super()._validate()
+    ~~~~~~~~~~~~~~~~~^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\chunking\base.py", line 318, in _validate
+    if hard_max <= 0:
+       ^^^^^^^^^^^^^
+TypeError: '<=' not supported between instances of 'list' and 'int'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\main.py", line 138, in ingest_document
+    chunks = data_transformer.create_chunks_by_title(elements)
+  File "G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_transformation.py", line 56, in create_chunks_by_title
+    raise CustomException(e, sys)
+src.RAG_Pipeline.exception.CustomException: '<=' not supported between instances of 'list' and 'int'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 56, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 2683, in app
+    await route.handle(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 1266, in handle
+    await super().handle(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\routing.py", line 276, in handle
+    await self.app(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 150, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 136, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 690, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 344, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\main.py", line 168, in ingest_document
+    raise CustomException(e, sys)
+src.RAG_Pipeline.exception.CustomException: '<=' not supported between instances of 'list' and 'int'
+[ 2026-07-19 16:27:32,895 ] 272 uvicorn.error - INFO - Shutting down
+[ 2026-07-19 16:27:33,001 ] 67 uvicorn.error - INFO - Waiting for application shutdown.
+[ 2026-07-19 16:27:33,004 ] 71 root - INFO - ---------------- Application Ended -------------------
+[ 2026-07-19 16:27:33,004 ] 76 uvicorn.error - INFO - Application shutdown complete.
+[ 2026-07-19 16:27:33,006 ] 102 uvicorn.error - INFO - Finished server process [9748]

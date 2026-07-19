@@ -1,0 +1,164 @@
+[ 2026-07-19 16:43:34,228 ] 92 uvicorn.error - INFO - Started server process [18636]
+[ 2026-07-19 16:43:34,237 ] 48 uvicorn.error - INFO - Waiting for application startup.
+[ 2026-07-19 16:43:34,239 ] 66 root - INFO - ---------------- Application Started -------------------
+[ 2026-07-19 16:43:34,239 ] 62 uvicorn.error - INFO - Application startup complete.
+[ 2026-07-19 16:44:44,593 ] 101 root - INFO - Processing file: NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:44:44,604 ] 31 root - INFO - Extracting elements from pdf using Unstructured - temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:44:44,678 ] 13 pikepdf._core - INFO - pikepdf C++ to Python logger bridge initialized
+[ 2026-07-19 16:44:47,436 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/unstructuredio/yolo_x_layout/resolve/main/yolox_l0.05.onnx "HTTP/1.1 302 Found"
+[ 2026-07-19 16:44:48,277 ] 63 unstructured_inference - INFO - Reading PDF for file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf ...
+[ 2026-07-19 16:45:05,082 ] 183 unstructured_inference - INFO - Loading the Table agent ...
+[ 2026-07-19 16:45:05,559 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+[ 2026-07-19 16:45:05,859 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 16:45:05,911 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/preprocessor_config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 16:45:05,914 ] 100 unstructured_inference - INFO - Loading table structure model to cpu...
+[ 2026-07-19 16:45:06,276 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 16:45:06,277 ] 904 huggingface_hub.utils._http - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[ 2026-07-19 16:45:06,331 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 16:45:06,686 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/model.safetensors "HTTP/1.1 302 Found"
+[ 2026-07-19 16:45:07,251 ] 114 unstructured_inference - INFO - Table model successfully loaded to cpu
+[ 2026-07-19 16:45:38,799 ] 44 root - INFO - Extracted Elements -- 173
+[ 2026-07-19 16:45:38,807 ] 86 root - INFO - Counter({'NarrativeText': 74, 'ListItem': 35, 'Title': 25, 'Text': 19, 'Footer': 6, 'Formula': 5, 'Image': 3, 'Table': 3, 'FigureCaption': 2, 'Header': 1})
+[ 2026-07-19 16:45:38,807 ] 105 root - INFO - Found: 3 Images
+[ 2026-07-19 16:45:38,807 ] 106 root - INFO - Found: 3 Tables
+[ 2026-07-19 16:45:38,808 ] 43 root - INFO - Creating Intelligent chunks using title based strategy || 173 Elements || 3000 || 2400 || 500
+[ 2026-07-19 16:45:38,812 ] 52 root - INFO - === Created: 21 Chunks ===
+[ 2026-07-19 16:45:38,812 ] 191 root - INFO - Processing Chunks with AI Summaries
+[ 2026-07-19 16:45:38,812 ] 200 root - INFO - >>  Processing Chunk  1/21 -----------
+[ 2026-07-19 16:45:38,813 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:38,813 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:38,813 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:38,813 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:38,813 ] 200 root - INFO - >>  Processing Chunk  2/21 -----------
+[ 2026-07-19 16:45:38,813 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:38,814 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:38,814 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:38,814 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:38,814 ] 200 root - INFO - >>  Processing Chunk  3/21 -----------
+[ 2026-07-19 16:45:38,814 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:38,815 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:38,815 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:38,815 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:38,815 ] 200 root - INFO - >>  Processing Chunk  4/21 -----------
+[ 2026-07-19 16:45:38,815 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:38,815 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:38,815 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:38,816 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:38,816 ] 200 root - INFO - >>  Processing Chunk  5/21 -----------
+[ 2026-07-19 16:45:38,816 ] 206 root - INFO - ------->>  Types Found: ['image', 'text'] ------------
+[ 2026-07-19 16:45:38,816 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:38,816 ] 208 root - INFO - ------->>  Images: 1 Images ------------
+[ 2026-07-19 16:45:38,816 ] 212 root - INFO - -------->> Creating AI summary for Mixed Content...
+[ 2026-07-19 16:45:39,343 ] 172 root - WARNING - AI Summary Failed: Invalid input type <class 'langchain_core.messages.human.HumanMessage'>. Must be a PromptValue, str, or list of BaseMessages.
+[ 2026-07-19 16:45:39,346 ] 221 root - INFO - ------->> AI Summary Created Successfully
+[ 2026-07-19 16:45:39,362 ] 200 root - INFO - >>  Processing Chunk  6/21 -----------
+[ 2026-07-19 16:45:39,362 ] 206 root - INFO - ------->>  Types Found: ['image', 'text'] ------------
+[ 2026-07-19 16:45:39,365 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:39,366 ] 208 root - INFO - ------->>  Images: 2 Images ------------
+[ 2026-07-19 16:45:39,366 ] 212 root - INFO - -------->> Creating AI summary for Mixed Content...
+[ 2026-07-19 16:45:39,880 ] 172 root - WARNING - AI Summary Failed: Invalid input type <class 'langchain_core.messages.human.HumanMessage'>. Must be a PromptValue, str, or list of BaseMessages.
+[ 2026-07-19 16:45:39,882 ] 221 root - INFO - ------->> AI Summary Created Successfully
+[ 2026-07-19 16:45:39,883 ] 222 root - INFO - ------->> Enhanced Content Preview: 3.2 Attention
+
+An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as...
+[ 2026-07-19 16:45:39,883 ] 200 root - INFO - >>  Processing Chunk  7/21 -----------
+[ 2026-07-19 16:45:39,884 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:39,885 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:39,886 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:39,886 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:39,886 ] 200 root - INFO - >>  Processing Chunk  8/21 -----------
+[ 2026-07-19 16:45:39,887 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:39,887 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:39,887 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:39,888 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:39,888 ] 200 root - INFO - >>  Processing Chunk  9/21 -----------
+[ 2026-07-19 16:45:39,888 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:39,889 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:39,889 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:39,889 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:39,890 ] 200 root - INFO - >>  Processing Chunk  10/21 -----------
+[ 2026-07-19 16:45:39,890 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:39,890 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:39,890 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:39,890 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:39,891 ] 200 root - INFO - >>  Processing Chunk  11/21 -----------
+[ 2026-07-19 16:45:39,891 ] 206 root - INFO - ------->>  Types Found: ['text', 'table'] ------------
+[ 2026-07-19 16:45:39,891 ] 207 root - INFO - ------->>  Tables: 1 Tables ------------
+[ 2026-07-19 16:45:39,891 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:39,891 ] 212 root - INFO - -------->> Creating AI summary for Mixed Content...
+[ 2026-07-19 16:45:40,369 ] 172 root - WARNING - AI Summary Failed: Invalid input type <class 'langchain_core.messages.human.HumanMessage'>. Must be a PromptValue, str, or list of BaseMessages.
+[ 2026-07-19 16:45:40,372 ] 221 root - INFO - ------->> AI Summary Created Successfully
+[ 2026-07-19 16:45:40,373 ] 222 root - INFO - ------->> Enhanced Content Preview: 3.5 Positional Encoding
+
+Since our model contains no recurrence and no convolution, in order for the model to make use of the order of the sequence, we must inject some information about the relative ...
+[ 2026-07-19 16:45:40,373 ] 200 root - INFO - >>  Processing Chunk  12/21 -----------
+[ 2026-07-19 16:45:40,374 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:40,374 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:40,375 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,375 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:40,375 ] 200 root - INFO - >>  Processing Chunk  13/21 -----------
+[ 2026-07-19 16:45:40,375 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:40,375 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:40,376 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,376 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:40,377 ] 200 root - INFO - >>  Processing Chunk  14/21 -----------
+[ 2026-07-19 16:45:40,377 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:40,377 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:40,377 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,378 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:40,378 ] 200 root - INFO - >>  Processing Chunk  15/21 -----------
+[ 2026-07-19 16:45:40,378 ] 206 root - INFO - ------->>  Types Found: ['text', 'table'] ------------
+[ 2026-07-19 16:45:40,378 ] 207 root - INFO - ------->>  Tables: 1 Tables ------------
+[ 2026-07-19 16:45:40,378 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,378 ] 212 root - INFO - -------->> Creating AI summary for Mixed Content...
+[ 2026-07-19 16:45:40,845 ] 172 root - WARNING - AI Summary Failed: Invalid input type <class 'langchain_core.messages.human.HumanMessage'>. Must be a PromptValue, str, or list of BaseMessages.
+[ 2026-07-19 16:45:40,847 ] 221 root - INFO - ------->> AI Summary Created Successfully
+[ 2026-07-19 16:45:40,847 ] 222 root - INFO - ------->> Enhanced Content Preview: 5.4 Regularization
+
+We employ three types of regularization during training:
+
+Residual Dropout We apply dropout [27] to the output of each sub-layer, before it is added to the sub-layer input and norm...
+[ 2026-07-19 16:45:40,847 ] 200 root - INFO - >>  Processing Chunk  16/21 -----------
+[ 2026-07-19 16:45:40,847 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:40,848 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:40,848 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,848 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:40,848 ] 200 root - INFO - >>  Processing Chunk  17/21 -----------
+[ 2026-07-19 16:45:40,848 ] 206 root - INFO - ------->>  Types Found: ['text', 'table'] ------------
+[ 2026-07-19 16:45:40,848 ] 207 root - INFO - ------->>  Tables: 1 Tables ------------
+[ 2026-07-19 16:45:40,848 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:40,849 ] 212 root - INFO - -------->> Creating AI summary for Mixed Content...
+[ 2026-07-19 16:45:41,342 ] 172 root - WARNING - AI Summary Failed: Invalid input type <class 'langchain_core.messages.human.HumanMessage'>. Must be a PromptValue, str, or list of BaseMessages.
+[ 2026-07-19 16:45:41,345 ] 221 root - INFO - ------->> AI Summary Created Successfully
+[ 2026-07-19 16:45:41,345 ] 222 root - INFO - ------->> Enhanced Content Preview: 6.2 Model Variations
+
+To evaluate the importance of different components of the Transformer, we varied our base model in different ways, measuring the change in performance on English-to-German transl...
+[ 2026-07-19 16:45:41,345 ] 200 root - INFO - >>  Processing Chunk  18/21 -----------
+[ 2026-07-19 16:45:41,345 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:41,345 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:41,345 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:41,346 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:41,346 ] 200 root - INFO - >>  Processing Chunk  19/21 -----------
+[ 2026-07-19 16:45:41,346 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:41,346 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:41,346 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:41,346 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:41,347 ] 200 root - INFO - >>  Processing Chunk  20/21 -----------
+[ 2026-07-19 16:45:41,347 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:41,347 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:41,347 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:41,347 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:41,347 ] 200 root - INFO - >>  Processing Chunk  21/21 -----------
+[ 2026-07-19 16:45:41,347 ] 206 root - INFO - ------->>  Types Found: ['text'] ------------
+[ 2026-07-19 16:45:41,347 ] 207 root - INFO - ------->>  Tables: 0 Tables ------------
+[ 2026-07-19 16:45:41,348 ] 208 root - INFO - ------->>  Images: 0 Images ------------
+[ 2026-07-19 16:45:41,348 ] 230 root - INFO - ------->> Using only raw Text (No Tables/Images)
+[ 2026-07-19 16:45:41,348 ] 248 root - INFO - >> Processed 21 Chunks
+[ 2026-07-19 16:45:41,348 ] 261 root - INFO - Exporting Processed chunks to clean JSON Format
+[ 2026-07-19 16:45:41,355 ] 286 root - INFO -  Exported 21 chunks to Ingestion_IG00244.json
+[ 2026-07-19 16:45:41,356 ] 181 root - INFO - Removed temporary file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 16:48:01,709 ] 272 uvicorn.error - INFO - Shutting down
+[ 2026-07-19 16:48:01,817 ] 67 uvicorn.error - INFO - Waiting for application shutdown.
+[ 2026-07-19 16:48:01,820 ] 71 root - INFO - ---------------- Application Ended -------------------
+[ 2026-07-19 16:48:01,820 ] 76 uvicorn.error - INFO - Application shutdown complete.
+[ 2026-07-19 16:48:01,822 ] 102 uvicorn.error - INFO - Finished server process [18636]

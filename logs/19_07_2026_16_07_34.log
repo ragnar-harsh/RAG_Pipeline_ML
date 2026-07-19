@@ -1,0 +1,105 @@
+[ 2026-07-19 16:07:47,848 ] 326 uvicorn.error - INFO - Will watch for changes in these directories: ['G:\\Repositories\\RAG_Pipeline_ML']
+[ 2026-07-19 16:07:47,851 ] 553 uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[ 2026-07-19 16:07:47,853 ] 79 uvicorn.error - INFO - Started reloader process [3500] using WatchFiles
+[ 2026-07-19 16:07:48,807 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:07:49,259 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:07:58,664 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:08:48,346 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:08:55,164 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:09:43,077 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:09:49,273 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:10:16,238 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:11:39,494 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:11:39,496 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:11:43,230 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:11:43,838 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:11:44,456 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:11:51,372 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:11:52,873 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:12:13,308 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:12:52,389 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:13:37,067 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:13:38,292 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:13:55,728 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:17:53,922 ] 308 watchfiles.main - INFO - 2 changes detected
+[ 2026-07-19 16:18:41,335 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:18:41,337 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:18:45,440 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:18:46,254 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:18:46,890 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:18:58,342 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:19:00,935 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:19:09,344 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:19:25,981 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:19:30,048 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:20:11,071 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:20:12,345 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:21:13,393 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:15,076 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:15,078 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:22:18,779 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:19,469 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:20,085 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:32,531 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:22:35,230 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:22:41,473 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:41,826 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:22:44,854 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:23:31,737 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:23:33,003 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:25:12,963 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:27:32,849 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:27:32,851 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'main.py'. Reloading...
+[ 2026-07-19 16:27:36,673 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:27:37,026 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:27:37,389 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:27:37,748 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:27:45,975 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:29:55,408 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:29:55,413 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:29:57,731 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:29:58,438 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:29:59,060 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:30:05,957 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:30:07,389 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:31:22,916 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:31:22,918 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:31:25,535 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:31:26,306 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:31:26,922 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:31:29,357 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:31:29,358 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'main.py'. Reloading...
+[ 2026-07-19 16:31:42,130 ] 308 watchfiles.main - INFO - 16 changes detected
+[ 2026-07-19 16:31:42,494 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:31:42,916 ] 308 watchfiles.main - INFO - 2 changes detected
+[ 2026-07-19 16:31:51,317 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:31:59,195 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:32:02,904 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:32:08,145 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:33:03,174 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:33:04,443 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:33:12,423 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:41:17,172 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:41:17,173 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'src\RAG_Pipeline\components\data_transformation.py'. Reloading...
+[ 2026-07-19 16:41:20,854 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:41:21,579 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:41:22,193 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:41:30,265 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:41:33,059 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:43:17,746 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:43:17,746 ] 54 uvicorn.error - WARNING - WatchFiles detected changes in 'main.py'. Reloading...
+[ 2026-07-19 16:43:20,283 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:43:20,643 ] 308 watchfiles.main - INFO - 5 changes detected
+[ 2026-07-19 16:43:21,002 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:43:21,616 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:43:28,966 ] 308 watchfiles.main - INFO - 10 changes detected
+[ 2026-07-19 16:44:44,655 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:44:46,783 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:44:48,732 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:45:39,196 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:45:39,606 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:45:40,025 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:45:41,444 ] 308 watchfiles.main - INFO - 2 changes detected
+[ 2026-07-19 16:45:48,318 ] 308 watchfiles.main - INFO - 1 change detected
+[ 2026-07-19 16:45:48,680 ] 308 watchfiles.main - INFO - 2 changes detected
+[ 2026-07-19 16:48:05,008 ] 115 uvicorn.error - INFO - Stopping reloader process [3500]

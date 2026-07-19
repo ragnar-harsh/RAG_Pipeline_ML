@@ -14,6 +14,7 @@ from src.RAG_Pipeline.exception import CustomException
 from src.RAG_Pipeline.logger import logging
 # from src.RAG_Pipeline.utils import export_list_to_artifact
 from src.RAG_Pipeline.components.data_ingestion import DataIngestion
+from src.RAG_Pipeline.components.data_transformation import DataTransformation
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -128,6 +129,15 @@ async def ingest_document(
         
         # Gather media data
         images, table = data_ingestion.gather_media_data(elements)
+
+
+        # Chunking Document
+
+        data_transformer = DataTransformation()
+
+        chunks = data_transformer.create_chunks_by_title(elements)
+        processed_chunks = data_transformer.summarize_chunks(chunks)
+        json_data = data_transformer.export_chunks_to_json(processed_chunks, file_name=f'{file_id}.json')
         
         # Prepare response
         response_data = {
@@ -136,13 +146,14 @@ async def ingest_document(
             "project_name": project_name,
             "file_id": file_id,
             "filename": file.filename,
-            "total_elements": len(elements),
+            "atomic_elements": len(elements),
             "element_details": element_details,
             # "export_path": f_path,
             "unique_types": uni_type,
             "type_count": t_count,
             # "images_count": len(images) if images else 0,
             # "tables_count": len(table) if table else 0,
+            "total_chunks": len(chunks),
             "media_summary": {
                 "has_images": bool(images),
                 "has_tables": bool(table)
