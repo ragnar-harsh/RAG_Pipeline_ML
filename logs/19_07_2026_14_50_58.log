@@ -1,0 +1,242 @@
+[ 2026-07-19 14:51:02,571 ] 92 uvicorn.error - INFO - Started server process [5384]
+[ 2026-07-19 14:51:02,575 ] 48 uvicorn.error - INFO - Waiting for application startup.
+[ 2026-07-19 14:51:02,576 ] 65 root - INFO - ---------------- Application Started -------------------
+[ 2026-07-19 14:51:02,576 ] 62 uvicorn.error - INFO - Application startup complete.
+[ 2026-07-19 14:51:22,576 ] 100 root - INFO - Processing file: NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:51:22,577 ] 31 root - INFO - Extracting elements from pdf using Unstructured - temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:51:22,769 ] 13 pikepdf._core - INFO - pikepdf C++ to Python logger bridge initialized
+[ 2026-07-19 14:51:25,069 ] 63 unstructured_inference - INFO - Reading PDF for file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf ...
+[ 2026-07-19 14:52:17,094 ] 183 unstructured_inference - INFO - Loading the Table agent ...
+[ 2026-07-19 14:52:17,113 ] 473 huggingface_hub.utils._http - WARNING - '[Errno 11001] getaddrinfo failed' thrown while requesting HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/processor_config.json
+[ 2026-07-19 14:52:17,114 ] 486 huggingface_hub.utils._http - WARNING - Retrying in 1s [Retry 1/5].
+[ 2026-07-19 14:52:18,125 ] 49 root - ERROR - Error Occured while document partitioning Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file
+[ 2026-07-19 14:52:18,127 ] 8 root - ERROR - Error occured in python script name [G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_ingestion.py] line number [35] error message[Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file]
+[ 2026-07-19 14:52:18,128 ] 155 root - ERROR - Error processing document: Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file
+[ 2026-07-19 14:52:18,128 ] 8 root - ERROR - Error occured in python script name [G:\Repositories\RAG_Pipeline_ML\main.py] line number [106] error message[Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file]
+[ 2026-07-19 14:52:18,130 ] 170 root - INFO - Removed temporary file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:52:18,140 ] 426 uvicorn.error - ERROR - Exception in ASGI application
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\image_processing_base.py", line 282, in get_image_processor_dict
+    resolved_processor_file = cached_file(
+        pretrained_model_name_or_path,
+    ...<9 lines>...
+        _raise_exceptions_for_missing_entries=False,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\utils\hub.py", line 278, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\utils\hub.py", line 512, in cached_files
+    raise e
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\utils\hub.py", line 422, in cached_files
+    hf_hub_download(
+    ~~~~~~~~~~~~~~~^
+        path_or_repo_id,
+        ^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        tqdm_class=tqdm_class,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 88, in _inner_fn
+    return fn(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\file_download.py", line 997, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+        # Destination
+    ...<15 lines>...
+        dry_run=dry_run,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\file_download.py", line 1130, in _hf_hub_download_to_cache_dir
+    _get_metadata_or_catch_error(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        repo_id=repo_id,
+        ^^^^^^^^^^^^^^^^
+    ...<10 lines>...
+        retry_on_errors=True,
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\file_download.py", line 1669, in _get_metadata_or_catch_error
+    metadata = get_hf_file_metadata(
+        url=url,
+    ...<4 lines>...
+        retry_on_errors=retry_on_errors,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\utils\_validators.py", line 88, in _inner_fn
+    return fn(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\file_download.py", line 1591, in get_hf_file_metadata
+    response = _httpx_follow_relative_redirects_with_backoff(
+        method="HEAD", url=url, headers=hf_headers, timeout=timeout, retry_on_errors=retry_on_errors
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 685, in _httpx_follow_relative_redirects_with_backoff
+    response = http_backoff(
+        method=method,
+    ...<3 lines>...
+        **no_retry_kwargs,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 559, in http_backoff
+    return next(
+        _http_backoff_base(
+    ...<9 lines>...
+        )
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\huggingface_hub\utils\_http.py", line 467, in _http_backoff_base
+    response = client.request(method=method, url=url, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\httpx\_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\httpx\_client.py", line 901, in send
+    raise RuntimeError("Cannot send a request, as the client has been closed.")
+RuntimeError: Cannot send a request, as the client has been closed.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_ingestion.py", line 35, in partition_document
+    elements = partition_pdf(
+        filename=file_path,
+    ...<3 lines>...
+        extract_image_block_to_payload=True # Store Image as base64 data you can actually use
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\common\metadata.py", line 161, in wrapper
+    elements = func(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\chunking\dispatch.py", line 74, in wrapper
+    elements = func(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf.py", line 225, in partition_pdf
+    return partition_pdf_or_image(
+        filename=filename,
+    ...<20 lines>...
+        **kwargs,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf.py", line 340, in partition_pdf_or_image
+    elements = _partition_pdf_or_image_local(
+        filename=filename,
+    ...<20 lines>...
+        **kwargs,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\utils.py", line 216, in wrapper
+    return func(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf.py", line 691, in _partition_pdf_or_image_local
+    final_document_layout = process_file_with_ocr(
+        filename,
+    ...<10 lines>...
+        table_ocr_agent=table_ocr_agent,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\utils.py", line 216, in wrapper
+    return func(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf_image\ocr.py", line 200, in process_file_with_ocr
+    raise e
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf_image\ocr.py", line 185, in process_file_with_ocr
+    merged_page_layout = supplement_page_layout_with_ocr(
+        page_layout=out_layout.pages[i],
+    ...<7 lines>...
+        table_ocr_agent=table_ocr_agent,
+    )
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\utils.py", line 216, in wrapper
+    return func(*args, **kwargs)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured\partition\pdf_image\ocr.py", line 272, in supplement_page_layout_with_ocr
+    tables.load_agent()
+    ~~~~~~~~~~~~~~~~~^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured_inference\models\tables.py", line 184, in load_agent
+    tables_agent.initialize(DEFAULT_MODEL)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\unstructured_inference\models\tables.py", line 93, in initialize
+    self.feature_extractor = DetrImageProcessor.from_pretrained(model)
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\image_processing_base.py", line 179, in from_pretrained
+    image_processor_dict, kwargs = cls.get_image_processor_dict(pretrained_model_name_or_path, **kwargs)
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\transformers\image_processing_base.py", line 314, in get_image_processor_dict
+    raise OSError(
+    ...<4 lines>...
+    )
+OSError: Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\main.py", line 106, in ingest_document
+    elements = data_ingestion.partition_document(str(temp_file_path))
+  File "G:\Repositories\RAG_Pipeline_ML\src\RAG_Pipeline\components\data_ingestion.py", line 50, in partition_document
+    raise CustomException(ex, sys)
+src.RAG_Pipeline.exception.CustomException: Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 421, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 56, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 2683, in app
+    await route.handle(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 1266, in handle
+    await super().handle(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\routing.py", line 276, in handle
+    await self.app(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 150, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 136, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 690, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "G:\Repositories\RAG_Pipeline_ML\venv\Lib\site-packages\fastapi\routing.py", line 344, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "G:\Repositories\RAG_Pipeline_ML\main.py", line 157, in ingest_document
+    raise CustomException(e, sys)
+src.RAG_Pipeline.exception.CustomException: Can't load image processor for 'microsoft/table-transformer-structure-recognition'. If you were trying to load it from 'https://huggingface.co/models', make sure you don't have a local directory with the same name. Otherwise, make sure 'microsoft/table-transformer-structure-recognition' is the correct path to a directory containing a preprocessor_config.json file
+[ 2026-07-19 14:56:31,190 ] 100 root - INFO - Processing file: NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:56:31,191 ] 31 root - INFO - Extracting elements from pdf using Unstructured - temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:56:32,008 ] 63 unstructured_inference - INFO - Reading PDF for file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf ...
+[ 2026-07-19 14:56:41,237 ] 183 unstructured_inference - INFO - Loading the Table agent ...
+[ 2026-07-19 14:56:41,867 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/processor_config.json "HTTP/1.1 404 Not Found"
+[ 2026-07-19 14:56:42,176 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/preprocessor_config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 14:56:42,177 ] 904 huggingface_hub.utils._http - WARNING - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[ 2026-07-19 14:56:42,244 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/preprocessor_config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 14:56:42,261 ] 100 unstructured_inference - INFO - Loading table structure model to cpu...
+[ 2026-07-19 14:56:42,656 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/config.json "HTTP/1.1 307 Temporary Redirect"
+[ 2026-07-19 14:56:42,690 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/microsoft/table-transformer-structure-recognition/f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343/config.json "HTTP/1.1 200 OK"
+[ 2026-07-19 14:56:43,135 ] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/microsoft/table-transformer-structure-recognition/resolve/main/model.safetensors "HTTP/1.1 302 Found"
+[ 2026-07-19 14:56:43,491 ] 114 unstructured_inference - INFO - Table model successfully loaded to cpu
+[ 2026-07-19 14:57:02,990 ] 44 root - INFO - Extracted Elements -- 173
+[ 2026-07-19 14:57:02,994 ] 86 root - INFO - Counter({'NarrativeText': 74, 'ListItem': 35, 'Title': 25, 'Text': 19, 'Footer': 6, 'Formula': 5, 'Image': 3, 'Table': 3, 'FigureCaption': 2, 'Header': 1})
+[ 2026-07-19 14:57:02,995 ] 105 root - INFO - Found: 3 Images
+[ 2026-07-19 14:57:02,995 ] 106 root - INFO - Found: 3 Tables
+[ 2026-07-19 14:57:02,996 ] 170 root - INFO - Removed temporary file: temp_uploads\NIPS-2017-attention-is-all-you-need-Paper.pdf
+[ 2026-07-19 14:58:46,406 ] 272 uvicorn.error - INFO - Shutting down
+[ 2026-07-19 14:58:46,518 ] 67 uvicorn.error - INFO - Waiting for application shutdown.
+[ 2026-07-19 14:58:46,520 ] 70 root - INFO - ---------------- Application Ended -------------------
+[ 2026-07-19 14:58:46,520 ] 76 uvicorn.error - INFO - Application shutdown complete.
+[ 2026-07-19 14:58:46,522 ] 102 uvicorn.error - INFO - Finished server process [5384]

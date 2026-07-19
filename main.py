@@ -1,10 +1,13 @@
 import sys
 import os
+
+import shutil
+
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import JSONResponse
 # import logging
 from typing import Optional
-import shutil
+from collections import Counter
 from pathlib import Path
 
 from src.RAG_Pipeline.exception import CustomException
@@ -115,6 +118,13 @@ async def ingest_document(
         
         # Get metadata
         uni_type, t_count = data_ingestion.get_elements_metadata(elements)
+
+        # Convert Counter object to dictionary if Counter 
+        if isinstance(t_count, Counter):
+            t_count = dict(t_count)
+
+        if isinstance(uni_type, set):
+            uni_type = list(uni_type)
         
         # Gather media data
         images, table = data_ingestion.gather_media_data(elements)
@@ -129,10 +139,10 @@ async def ingest_document(
             "total_elements": len(elements),
             "element_details": element_details,
             # "export_path": f_path,
-            # "unique_types": uni_type,
-            # "total_count": t_count,
-            "images_count": len(images) if images else 0,
-            "tables_count": len(table) if table else 0,
+            "unique_types": uni_type,
+            "type_count": t_count,
+            # "images_count": len(images) if images else 0,
+            # "tables_count": len(table) if table else 0,
             "media_summary": {
                 "has_images": bool(images),
                 "has_tables": bool(table)
