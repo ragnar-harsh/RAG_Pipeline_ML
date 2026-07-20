@@ -138,6 +138,9 @@ async def ingest_document(
         chunks = data_transformer.create_chunks_by_title(elements)
         processed_chunks = data_transformer.summarize_chunks(chunks)
         json_data = data_transformer.export_chunks_to_json(processed_chunks, file_name=f'{file_id}.json')
+
+        vector_store = data_transformer.create_vector_store(processed_chunks, persist_directory=file_id)
+        
         
         # Prepare response
         response_data = {

@@ -13,6 +13,8 @@ from unstructured.chunking.title import chunk_by_title
 from langchain_ollama import ChatOllama
 from langchain.messages import HumanMessage
 from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
 
 
 
@@ -290,3 +292,38 @@ class DataTransformation:
         except Exception as e:
             raise CustomException(e, sys)
 
+
+    def create_vector_store(self, documents, persist_directory="chroma_db"):
+
+        """Create & Persist Chroma DB Vector Store"""
+        
+        try:
+
+            # print("Creating Embeddings and Storing in Chroma DB...")
+            logging.info("---------Creating ChromaDB Vector Store -----------")
+
+            target_dir = Path.cwd() / 'Database' 
+
+            persist_directory = target_dir / persist_directory
+
+            target_dir.mkdir(parents=True, exist_ok=True)
+
+            embedding_model = HuggingFaceEmbeddings(
+                model_name="sentence-transformers/all-MiniLM-L6-v2"
+            )
+
+            vector_store = Chroma.from_documents(
+                documents=documents,
+                embedding=embedding_model,
+                persist_directory=persist_directory,
+                collection_metadata={"hnsw:space": "cosine"}
+            )
+
+            logging.info("-------- Finished Creating Vector Store ----------")
+
+            logging.info(f"Vector Store Created & Saved to - {persist_directory}")
+            
+            return vector_store
+
+        except Exception as e:
+            raise CustomException(e, sys)
