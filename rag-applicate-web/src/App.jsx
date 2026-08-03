@@ -3,10 +3,10 @@ import { ThemeProvider } from '@mui/material/styles';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { neonTheme } from './theme/theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { LandingPage } from './Pages/LandingPage';
-import { LoginPage } from './Pages/LoginPage';
-import { SignupPage } from './Pages/SignupPage';
-import { DashboardPage } from './Pages/DashboardPage';
+import { LandingPage } from './pages/LandingPage';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
+import { DashboardPage } from './pages/DashboardPage';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -46,6 +46,15 @@ function App() {
 }
 
 export default App;
+
+
+
+
+
+
+
+
+
 
 
 

@@ -1,73 +1,223 @@
-import React from 'react';
-import { Box, Typography, Stack, Chip } from '@mui/material';
-import { GlassContainer } from '../components/common/GlassContainer';
-import { NeonButton } from '../components/common/NeonButton';
+import React, { useState, useEffect } from 'react';
+import { Box, AppBar, Toolbar, Typography, Button, IconButton, useMediaQuery, useTheme, Drawer, List, ListItem, ListItemText } from '@mui/material';
+import { Menu, Close, GitHub, LinkedIn, Twitter } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { Description, Dashboard as DashboardIcon, AccountCircle, CreateNewFolder } from '@mui/icons-material';
+import { HeroSection } from '../components/landing/HeroSection';
+import { FeaturesSection } from '../components/landing/FeaturesSection';
+import { HowItWorksSection } from '../components/landing/HowItWorksSection';
+import { TestimonialsSection } from '../components/landing/TestimonialsSection';
+import { CTASection } from '../components/landing/CTASection';
+import { Footer } from '../components/common/Footer';
 
 export const LandingPage = () => {
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const navItems = [
+    { label: 'Features', href: '#features' },
+    { label: 'How It Works', href: '#how-it-works' },
+    { label: 'Testimonials', href: '#testimonials' },
+  ];
 
   return (
     <Box sx={{ 
       minHeight: '100vh', 
       display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center',
+      flexDirection: 'column',
       background: 'radial-gradient(circle at 10% 30%, #0a1f2e 0%, #03070f 90%)',
-      p: 3
     }}>
-      <GlassContainer maxWidth="md">
-        <Box textAlign="center" py={4}>
+      {/* Header / Navbar */}
+      <AppBar 
+        position="fixed" 
+        sx={{ 
+          backgroundColor: scrolled ? 'rgba(10, 15, 26, 0.92)' : 'transparent',
+          backdropFilter: scrolled ? 'blur(20px)' : 'none',
+          boxShadow: scrolled ? '0 4px 30px rgba(0,0,0,0.3)' : 'none',
+          borderBottom: scrolled ? '1px solid rgba(0, 229, 255, 0.1)' : 'none',
+          transition: 'all 0.3s ease'
+        }}
+      >
+        <Toolbar sx={{ justifyContent: 'space-between' }}>
           <Typography 
-            variant="h1" 
-            component="h1" 
+            variant="h6" 
             sx={{ 
-              fontSize: { xs: '3rem', md: '5rem' },
-              background: 'linear-gradient(135deg, #00e5ff 0%, #69f0ae 80%)',
+              background: 'linear-gradient(135deg, #00e5ff, #69f0ae)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
-              textShadow: '0 0 40px rgba(0,229,255,0.3)',
-              mb: 2
+              fontWeight: 700,
+              cursor: 'pointer'
             }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             RAG·Neon
           </Typography>
-          <Typography variant="h5" sx={{ color: 'rgba(255,255,255,0.8)', mb: 4, fontWeight: 400 }}>
-            Intelligent Retrieval · Glass & Neon
-          </Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={3} justifyContent="center">
-            <NeonButton 
-              variant="contained" 
-              size="large" 
-              startIcon={<AccountCircle />}
-              onClick={() => navigate('/login')}
-            >
-              Login
-            </NeonButton>
-            <NeonButton 
-              variant="outlined" 
-              size="large" 
-              startIcon={<CreateNewFolder />}
-              onClick={() => navigate('/signup')}
-            >
-              Sign Up
-            </NeonButton>
-          </Stack>
-          <Box mt={6}>
-            <Chip 
-              icon={<Description />} 
-              label="RAG ready" 
-              sx={{ bgcolor: 'rgba(0,229,255,0.15)', color: '#b2ebf2', mr: 1 }} 
-            />
-            <Chip 
-              icon={<DashboardIcon />} 
-              label="Projects" 
-              sx={{ bgcolor: 'rgba(105,240,174,0.15)', color: '#b9f6ca' }} 
-            />
+          
+          {isMobile ? (
+            <IconButton onClick={() => setDrawerOpen(true)} sx={{ color: '#00e5ff' }}>
+              <Menu />
+            </IconButton>
+          ) : (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+              {navItems.map((item) => (
+                <Typography 
+                  key={item.label}
+                  variant="body2" 
+                  sx={{ 
+                    color: 'rgba(255,255,255,0.7)',
+                    cursor: 'pointer',
+                    transition: 'color 0.2s',
+                    '&:hover': { color: '#00e5ff' }
+                  }}
+                  onClick={() => {
+                    const element = document.querySelector(item.href);
+                    if (element) element.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                >
+                  {item.label}
+                </Typography>
+              ))}
+              <Button 
+                variant="outlined" 
+                onClick={() => navigate('/login')}
+                sx={{ 
+                  borderColor: '#00e5ff', 
+                  color: '#00e5ff',
+                  '&:hover': {
+                    borderColor: '#69f0ae',
+                    boxShadow: '0 0 20px #00e5ff44'
+                  }
+                }}
+              >
+                Login
+              </Button>
+              <Button 
+                variant="contained" 
+                onClick={() => navigate('/signup')}
+                sx={{ 
+                  background: 'linear-gradient(45deg, #00e5ff, #0091ea)',
+                  boxShadow: '0 0 20px #00e5ff44',
+                  '&:hover': {
+                    boxShadow: '0 0 40px #00e5ff66'
+                  }
+                }}
+              >
+                Get Started
+              </Button>
+            </Box>
+          )}
+        </Toolbar>
+      </AppBar>
+
+      {/* Mobile Drawer */}
+      <Drawer 
+        anchor="right" 
+        open={drawerOpen} 
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{
+          sx: {
+            backgroundColor: 'rgba(10, 15, 26, 0.98)',
+            backdropFilter: 'blur(20px)',
+            width: 280,
+            borderLeft: '1px solid rgba(0, 229, 255, 0.1)'
+          }
+        }}
+      >
+        <Box sx={{ p: 2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <IconButton onClick={() => setDrawerOpen(false)} sx={{ color: '#00e5ff' }}>
+              <Close />
+            </IconButton>
           </Box>
+          <List>
+            {navItems.map((item) => (
+              <ListItem 
+                key={item.label}
+                component="div"
+                onClick={() => {
+                  const element = document.querySelector(item.href);
+                  if (element) element.scrollIntoView({ behavior: 'smooth' });
+                  setDrawerOpen(false);
+                }}
+                sx={{ 
+                  color: 'rgba(255,255,255,0.7)',
+                  '&:hover': { color: '#00e5ff' }
+                }}
+              >
+                <ListItemText primary={item.label} />
+              </ListItem>
+            ))}
+            <ListItem>
+              <Button 
+                fullWidth 
+                variant="outlined" 
+                onClick={() => {
+                  navigate('/login');
+                  setDrawerOpen(false);
+                }}
+                sx={{ 
+                  borderColor: '#00e5ff', 
+                  color: '#00e5ff',
+                  '&:hover': {
+                    borderColor: '#69f0ae',
+                    boxShadow: '0 0 20px #00e5ff44'
+                  }
+                }}
+              >
+                Login
+              </Button>
+            </ListItem>
+            <ListItem>
+              <Button 
+                fullWidth 
+                variant="contained" 
+                onClick={() => {
+                  navigate('/signup');
+                  setDrawerOpen(false);
+                }}
+                sx={{ 
+                  background: 'linear-gradient(45deg, #00e5ff, #0091ea)',
+                  boxShadow: '0 0 20px #00e5ff44',
+                  '&:hover': {
+                    boxShadow: '0 0 40px #00e5ff66'
+                  }
+                }}
+              >
+                Get Started
+              </Button>
+            </ListItem>
+          </List>
         </Box>
-      </GlassContainer>
+      </Drawer>
+
+      {/* Main Content */}
+      <Box id="hero">
+        <HeroSection />
+      </Box>
+      <Box id="features">
+        <FeaturesSection />
+      </Box>
+      <Box id="how-it-works">
+        <HowItWorksSection />
+      </Box>
+      <Box id="testimonials">
+        <TestimonialsSection />
+      </Box>
+      <Box id="cta">
+        <CTASection />
+      </Box>
+      
+      <Footer />
     </Box>
   );
 };
