@@ -7,6 +7,7 @@ import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { Toaster } from 'sonner';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -40,6 +41,11 @@ const AppContent = () => {
 function App() {
   return (
     <AuthProvider>
+      <Toaster 
+        richColors 
+        // position='top-right'
+        closeButton 
+      />
       <AppContent />
     </AuthProvider>
   );

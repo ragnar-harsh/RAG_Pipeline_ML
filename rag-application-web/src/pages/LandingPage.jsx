@@ -8,6 +8,7 @@ import { HowItWorksSection } from '../components/landing/HowItWorksSection';
 import { TestimonialsSection } from '../components/landing/TestimonialsSection';
 import { CTASection } from '../components/landing/CTASection';
 import { Footer } from '../components/common/Footer';
+import { toast } from 'sonner';
 
 export const LandingPage = () => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export const LandingPage = () => {
             }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            RAG·Neon
+            Neon·AI
           </Typography>
           
           {isMobile ? (
@@ -103,6 +104,7 @@ export const LandingPage = () => {
               </Button>
               <Button 
                 variant="contained" 
+                // onClick={() => toast.warning('My first toast')}
                 onClick={() => navigate('/signup')}
                 sx={{ 
                   background: 'linear-gradient(45deg, #00e5ff, #0091ea)',

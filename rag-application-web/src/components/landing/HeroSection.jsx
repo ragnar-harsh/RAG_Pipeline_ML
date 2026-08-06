@@ -115,7 +115,7 @@ export const HeroSection = () => {
                   fontWeight: 800
                 }}
               >
-                RAG·Neon
+                Neon·AI
               </Typography>
             </motion.div>
 

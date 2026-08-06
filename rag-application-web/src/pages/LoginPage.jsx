@@ -5,6 +5,7 @@ import { GlassContainer } from '../components/common/GlassContainer';
 import { NeonButton } from '../components/common/NeonButton';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import HealthCheckComponent from '../components/HealthCheckComponent';
 
 export const LoginPage = () => {
   const navigate = useNavigate();
@@ -87,6 +88,9 @@ export const LoginPage = () => {
           New? <Link to="/signup" style={{ color: '#69f0ae' }}>Sign Up</Link>
         </Typography>
       </GlassContainer>
+
+
+      <HealthCheckComponent />
     </Box>
   );
 };

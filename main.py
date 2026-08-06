@@ -5,10 +5,13 @@ import shutil
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+
 # import logging
 from typing import Optional
 from collections import Counter
 from pathlib import Path
+from datetime import datetime
 
 from src.RAG_Pipeline.exception import CustomException
 from src.RAG_Pipeline.logger import logging
@@ -21,6 +24,24 @@ from pydantic import BaseModel
 
 app = FastAPI(title="RAG Pipeline API", version="1.0.0")
 # app = FastAPI()
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+
+
+
+
+
+
+
+
 
 class User(BaseModel):
     name: str
@@ -189,6 +210,34 @@ async def ingest_document(
 async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "message": "RAG Pipeline API is running"}
+
+
+
+# Response model
+class HealthResponse(BaseModel):
+    status: str
+    message: str
+    timestamp: str
+
+@app.get("/api/health", response_model=HealthResponse)
+async def health_check():
+    """Simple health check endpoint to test API connectivity"""
+    return {
+        "status": "ok",
+        "message": "FastAPI is working! ✅",
+        "timestamp": datetime.now().isoformat()
+    }
+
+@app.get("/api/test")
+async def test_endpoint():
+    """Another simple test endpoint"""
+    return {
+        "success": True,
+        "data": "Connection established successfully!",
+        "version": "1.0.0"
+    }
+
+
 
 @app.get("/")
 async def root():
