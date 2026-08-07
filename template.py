@@ -22,6 +22,22 @@ list_of_files = [
     f"src/{project_name}/exception.py",
     f"src/{project_name}/logger.py",
     f"src/{project_name}/utils.py",
+    f"app/__init__.py",
+    f"app/main.py",
+    f"app/dependencies.py",
+    # f"app/dependencies.py",
+
+    f"app/routers/__init__.py",
+
+    f"app/core/__init__.py",
+
+    f"app/models/__init__.py",
+
+    f"app/services/__init__.py",
+
+    f"app/db/__init__.py",
+
+
 
     "app.py",
     "Dockerfile",

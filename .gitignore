@@ -4,4 +4,8 @@ venv/
 logs/
 *.egg-info
 
+# */__pycache__
+
 Notebook/.ipynb_checkpoints/*
+src/RAG_Pipeline/__pycache__/*
+src/RAG_Pipeline/components/__pycache__/*
