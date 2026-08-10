@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { useAuth } from './context/AuthContext';
+import { NeonButtonGroup } from './pages/ButtonGroup';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export const AppRoutes = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
+      <Route path="/buttons" element={<NeonButtonGroup />} />
       <Route 
         path="/dashboard" 
         element={

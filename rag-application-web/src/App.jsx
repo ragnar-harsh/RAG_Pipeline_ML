@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { Toaster } from 'sonner';
+import { AppRoutes } from './routes';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -20,20 +21,7 @@ const AppContent = () => {
 
   return (
     <ThemeProvider theme={theme}>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route 
-          path="/dashboard" 
-          element={
-            <ProtectedRoute>
-              <DashboardPage />
-            </ProtectedRoute>
-          } 
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppRoutes />
     </ThemeProvider>
   );
 };
@@ -44,7 +32,7 @@ function App() {
       <Toaster 
         richColors 
         // position='top-right'
-        closeButton 
+        // closeButton 
       />
       <AppContent />
     </AuthProvider>

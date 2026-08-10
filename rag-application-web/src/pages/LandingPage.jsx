@@ -116,6 +116,20 @@ export const LandingPage = () => {
               >
                 Get Started
               </Button>
+              <Button 
+                variant="contained" 
+                // onClick={() => toast.warning('My first toast')}
+                onClick={() => navigate('/buttons')}
+                sx={{ 
+                  background: 'linear-gradient(45deg, #00e5ff, #0091ea)',
+                  boxShadow: '0 0 20px #00e5ff44',
+                  '&:hover': {
+                    boxShadow: '0 0 40px #00e5ff66'
+                  }
+                }}
+              >
+                Check Buttons
+              </Button>
             </Box>
           )}
         </Toolbar>
