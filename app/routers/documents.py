@@ -5,13 +5,9 @@ import shutil
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import JSONResponse
-from fastapi.middleware.cors import CORSMiddleware
 
-# import logging
-from typing import Optional
 from collections import Counter
 from pathlib import Path
-from datetime import datetime
 
 from src.RAG_Pipeline.exception import CustomException
 from src.RAG_Pipeline.logger import logging
@@ -19,39 +15,14 @@ from src.RAG_Pipeline.logger import logging
 from src.RAG_Pipeline.components.data_ingestion import DataIngestion
 from src.RAG_Pipeline.components.data_transformation import DataTransformation
 
-from fastapi import FastAPI
-from pydantic import BaseModel
+
+router = APIRouter(prefix="/api/documents", tags=["Documents API"])
 
 
-router = APIRouter(prefix="/api", tags=["TEST Tag"])
 
 
-class User(BaseModel):
-    name: str
-    age: int
 
-
-@router.get("/")
-def read_root():
-    return {"Hello": "World"}
-
-
-@router.get("/items/{item_id}")
-def read_item(item_id: int, q: str | None = None):
-    return {"item_id": item_id, "q": q}
-
-@router.post("/user", status_code=201)
-async def create_user(user: User):
-    # Data is auto-validated before entering the function
-    return {"message": f"User {user.name} created!"}
-
-@router.get("/test/{user}", status_code=200)
-async def test_func(user: str):
-    # Data is auto-validated before entering the function
-    return {"message": f"User {user} Tested!"}
-
-
-@router.post("/ingest/document")
+@router.post("/ingest")
 async def ingest_document(
     file: UploadFile = File(..., description="PDF file to process"),
     project_name: str = Form(default="RAG_Pipeline_Project", description="Project name"),
@@ -166,33 +137,4 @@ async def ingest_document(
             except Exception as e:
                 logging.warning(f"Could not remove temporary file: {e}")
 
-# @router.get("/health")
-# async def health_check():
-#     """Health check endpoint"""
-#     return {"status": "healthy", "message": "RAG Pipeline API is running"}
 
-
-
-# Response model
-class HealthResponse(BaseModel):
-    status: str
-    message: str
-    timestamp: str
-
-@router.get("/health", response_model=HealthResponse)
-async def health_check():
-    """Simple health check endpoint to test API connectivity"""
-    return {
-        "status": "ok",
-        "message": "FastAPI is working! ✅",
-        "timestamp": datetime.now().isoformat()
-    }
-
-@router.get("/test")
-async def test_endpoint():
-    """Another simple test endpoint"""
-    return {
-        "success": True,
-        "data": "Connection established successfully!",
-        "version": "1.0.0"
-    }

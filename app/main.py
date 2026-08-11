@@ -1,29 +1,9 @@
-import sys
-import os
-
-import shutil
-
 from fastapi.middleware.cors import CORSMiddleware
-
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form
-from fastapi.responses import JSONResponse
-
-# import logging
-from typing import Optional
-from collections import Counter
-from pathlib import Path
-from datetime import datetime
-
-from src.RAG_Pipeline.exception import CustomException
+from fastapi import FastAPI
 from src.RAG_Pipeline.logger import logging
-# from src.RAG_Pipeline.utils import export_list_to_artifact
-from src.RAG_Pipeline.components.data_ingestion import DataIngestion
-from src.RAG_Pipeline.components.data_transformation import DataTransformation
+from app.routers import health, documents
 
-# from fastapi import FastAPI
-from pydantic import BaseModel
 
-from app.routers import test
 
 app = FastAPI(title="RAG Pipeline API", version="1.0.0")
 # app = FastAPI()
@@ -37,7 +17,8 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-app.include_router(test.router)
+app.include_router(health.router)
+app.include_router(documents.router)
 
 
 @app.on_event("startup")
