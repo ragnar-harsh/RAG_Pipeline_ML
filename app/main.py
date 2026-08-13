@@ -1,11 +1,12 @@
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 from src.RAG_Pipeline.logger import logging
-from app.routers import health, documents
+from app.routers import documents
+from app.api.v1 import health_check_api
 
 
 
-app = FastAPI(title="RAG Pipeline API", version="1.0.0")
+app = FastAPI(title="Neon·AI API", version="1.0.0")
 # app = FastAPI()
 
 
@@ -17,7 +18,7 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-app.include_router(health.router)
+app.include_router(health_check_api.router, prefix="/api/v1")
 app.include_router(documents.router)
 
 
@@ -44,7 +45,7 @@ async def shutdown_event():
 async def root():
     """Root endpoint with API information"""
     return {
-        "name": "RAG Pipeline API",
+        "name": "Welcome Neon·AI API",
         "version": "1.0.0",
         "endpoints": {
             "/ingest/document": "POST - Upload and process a document",
