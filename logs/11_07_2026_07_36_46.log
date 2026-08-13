@@ -1,7 +1,0 @@
-[ 2026-07-11 07:37:27,060 ] 326 uvicorn.error - INFO - Will watch for changes in these directories: ['G:\\Repositories\\RAG_Pipeline_ML']
-[ 2026-07-11 07:37:27,064 ] 553 uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-[ 2026-07-11 07:37:27,069 ] 79 uvicorn.error - INFO - Started reloader process [544] using WatchFiles
-[ 2026-07-11 07:37:28,175 ] 308 watchfiles.main - INFO - 1 change detected
-[ 2026-07-11 07:37:40,444 ] 308 watchfiles.main - INFO - 10 changes detected
-[ 2026-07-11 07:39:28,354 ] 308 watchfiles.main - INFO - 1 change detected
-[ 2026-07-11 07:41:36,978 ] 115 uvicorn.error - INFO - Stopping reloader process [544]

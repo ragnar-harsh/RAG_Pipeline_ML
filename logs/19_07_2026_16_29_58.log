@@ -1,9 +1,0 @@
-[ 2026-07-19 16:30:11,284 ] 92 uvicorn.error - INFO - Started server process [344]
-[ 2026-07-19 16:30:11,293 ] 48 uvicorn.error - INFO - Waiting for application startup.
-[ 2026-07-19 16:30:11,294 ] 66 root - INFO - ---------------- Application Started -------------------
-[ 2026-07-19 16:30:11,295 ] 62 uvicorn.error - INFO - Application startup complete.
-[ 2026-07-19 16:31:22,982 ] 272 uvicorn.error - INFO - Shutting down
-[ 2026-07-19 16:31:23,095 ] 67 uvicorn.error - INFO - Waiting for application shutdown.
-[ 2026-07-19 16:31:23,098 ] 71 root - INFO - ---------------- Application Ended -------------------
-[ 2026-07-19 16:31:23,098 ] 76 uvicorn.error - INFO - Application shutdown complete.
-[ 2026-07-19 16:31:23,106 ] 102 uvicorn.error - INFO - Finished server process [344]

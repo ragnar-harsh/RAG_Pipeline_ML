@@ -9,8 +9,14 @@ langchain_ollama
 langchain_huggingface
 
 sentence-transformers
-python_dotenv
+
 
 fastapi
+uvicorn[standard]
+sqlalchemy
 pydantic
+python-dotenv
+alembic
+python-multipart
+pydantic-settings
 
