@@ -3,6 +3,7 @@ from typing import List, Optional
 from ..models.sql_models import EmbeddingModel
 from ..models.pydantic_models import EmbeddingModelCreate, EmbeddingModelUpdate
 from .base_service import BaseService
+from ..utils.validators import validate_user_exists
 
 class EmbeddingModelService(BaseService[EmbeddingModel, EmbeddingModelCreate, EmbeddingModelUpdate]):
     def __init__(self):
@@ -16,3 +17,13 @@ class EmbeddingModelService(BaseService[EmbeddingModel, EmbeddingModelCreate, Em
     
     def get_active_models(self, db: Session) -> List[EmbeddingModel]:
         return db.query(EmbeddingModel).filter(EmbeddingModel.isActive == True).all()
+    
+    def create(self, db: Session, obj_in: EmbeddingModelCreate) -> EmbeddingModel:
+        validate_user_exists(db, obj_in.user_id)
+        return super().create(db, obj_in)
+    
+    def update(self, db: Session, id: int, obj_in: EmbeddingModelUpdate) -> Optional[EmbeddingModel]:
+        if hasattr(obj_in, 'user_id') and obj_in.user_id is not None:
+            validate_user_exists(db, obj_in.user_id)
+        return super().update(db, id, obj_in)
+
