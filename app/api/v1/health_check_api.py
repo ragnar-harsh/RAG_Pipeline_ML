@@ -20,7 +20,7 @@ class User(BaseModel):
     age: int
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("", response_model=HealthResponse)
 async def health_check():
     """Simple health check endpoint to test API connectivity"""
     return {

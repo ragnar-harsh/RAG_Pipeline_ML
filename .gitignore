@@ -5,4 +5,5 @@ logs/
 *.egg-info
 __pycache__/
 .ipynb_checkpoints/
+app.db-journal
 app.db
