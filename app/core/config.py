@@ -12,12 +12,16 @@
 
 # settings = Settings()
 
+import os
 from pydantic_settings import BaseSettings
 from typing import Optional
+from dotenv import load_dotenv
+
+db_url = os.getenv('DATABASE_URL')
 
 class Settings(BaseSettings):
     # Database configuration
-    DATABASE_URL: str = "sqlite:///./app.db"
+    DATABASE_URL: str = db_url
     
     # Additional database fields from your .env
     db_host: Optional[str] = None

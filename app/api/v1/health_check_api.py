@@ -14,12 +14,6 @@ class HealthResponse(BaseModel):
     message: str
     timestamp: str
 
-
-class User(BaseModel):
-    name: str
-    age: int
-
-
 @router.get("", response_model=HealthResponse)
 async def health_check():
     """Simple health check endpoint to test API connectivity"""
