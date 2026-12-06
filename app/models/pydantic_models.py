@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, UUID4
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 from uuid import UUID
 
 # Base models for common fields
@@ -275,3 +275,57 @@ class ContributorResponse(ContributorBase, BaseModelFields):
     
     class Config:
         from_attributes = True
+
+
+
+
+
+class ElementDetail(BaseModel):
+    element_id: Optional[str] = None
+    type: Optional[str] = None
+    text: Optional[str] = None
+    metadata: Dict[str, Any] = {}
+
+
+class MediaSummary(BaseModel):
+    has_images: bool
+    has_tables: bool
+
+
+class Artifacts(BaseModel):
+    chunks_json: Optional[str] = None
+    vector_store: Optional[str] = None
+
+
+class IngestResponse(BaseModel):
+    status: str
+    message: str
+    file_id: str
+    project_name: str
+    filename: str
+    atomic_elements: int
+    element_details: List[ElementDetail]
+    unique_types: List[str]
+    type_count: Dict[str, int]
+    total_chunks: int
+    media_summary: MediaSummary
+    artifacts: Artifacts
+
+
+
+class QueryRequest(BaseModel):
+    file_id: str
+    query: str
+    k: int = 3
+
+
+class RetrievedChunk(BaseModel):
+    content: str
+    metadata: Dict[str, Any] = {}
+
+
+class QueryResponse(BaseModel):
+    file_id: str
+    query: str
+    answer: Optional[str] = None
+    sources: List[RetrievedChunk]

@@ -4,8 +4,8 @@ import ApiHttpClient from "../middleware/ApiHttpClient";
 
 const HealthCheckService = {
 
-    HealthCheck: () => ApiHttpClient.get('/api/health'),
-    Test: () => ApiHttpClient.get('/api/test'),
+    HealthCheck: () => ApiHttpClient.get('/api/v1/health'),
+    Test: () => ApiHttpClient.get('/api/v1/health'),
 
 
 }

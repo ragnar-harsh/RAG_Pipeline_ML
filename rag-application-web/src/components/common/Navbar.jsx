@@ -3,6 +3,7 @@ import { Paper, Box, Typography, Avatar, Button, Chip } from '@mui/material';
 import { Dashboard as DashboardIcon, Logout } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import HomeIcon from '@mui/icons-material/Home';
 
 export const Navbar = () => {
   const { user, logout } = useAuth();
@@ -27,7 +28,17 @@ export const Navbar = () => {
       gap: 2
     }}>
       <Box display="flex" alignItems="center" gap={2}>
-        <Typography variant="h5" sx={{ color: '#00e5ff' }}>RAG·Neon</Typography>
+
+        <Typography 
+          variant="h5" 
+          sx={{ color: '#00e5ff', cursor:'pointer' }} 
+          onClick={() => {
+            navigate('/');
+          }}
+        >
+          <HomeIcon />
+          RAG·Neon
+        </Typography>
         <Chip 
           label="Dashboard" 
           icon={<DashboardIcon />} 

@@ -6,6 +6,8 @@ import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { useAuth } from './context/AuthContext';
 import { NeonButtonGroup } from './pages/ButtonGroup';
+import ChatLayout from './pages/ChatPage/ChatLayout';
+import { ProjectAgents } from './pages/AgentPage/ProjectAgents';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -19,6 +21,9 @@ export const AppRoutes = () => {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/buttons" element={<NeonButtonGroup />} />
+      {/* <Route path="/Project/:projectId/Agents" element={<ProjectAgents />} /> */}
+      <Route path="/Project/:projectId/Agents" element={<ProjectAgents />} />
+      <Route path="/Project/:projectId/Agents/:agentId/Chat" element={<ChatLayout />} />
       <Route 
         path="/dashboard" 
         element={
@@ -27,6 +32,14 @@ export const AppRoutes = () => {
           </ProtectedRoute>
         } 
       />
+      {/* <Route 
+        path="/Chat" 
+        element={
+          <ProtectedRoute>
+            <ChatLayout />
+          </ProtectedRoute>
+        } 
+      /> */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

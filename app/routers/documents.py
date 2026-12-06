@@ -9,17 +9,14 @@ from fastapi.responses import JSONResponse
 from collections import Counter
 from pathlib import Path
 
-from src.RAG_Pipeline.exception import CustomException
-from src.RAG_Pipeline.logger import logging
+from app.src.RAG_Pipeline.exception import CustomException
+from app.src.RAG_Pipeline.logger import logging
 # from src.RAG_Pipeline.utils import export_list_to_artifact
-from src.RAG_Pipeline.components.data_ingestion import DataIngestion
-from src.RAG_Pipeline.components.data_transformation import DataTransformation
+from app.src.RAG_Pipeline.components.data_ingestion import DataIngestion
+from app.src.RAG_Pipeline.components.data_transformation import DataTransformation
 
 
 router = APIRouter(prefix="/api/documents", tags=["Documents API"])
-
-
-
 
 
 @router.post("/ingest")

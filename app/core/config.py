@@ -1,17 +1,3 @@
-# from pydantic_settings import BaseSettings
-# from typing import Optional
-
-# class Settings(BaseSettings):
-#     DATABASE_URL: str = "sqlite:///./app.db"
-#     SECRET_KEY: str = "your-secret-key-change-in-production"
-#     ALGORITHM: str = "HS256"
-#     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
-    
-#     class Config:
-#         env_file = ".env"
-
-# settings = Settings()
-
 import os
 from pydantic_settings import BaseSettings
 from typing import Optional
@@ -37,12 +23,28 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "your-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
+
+    ##########################
+    # RAG Ingestion Configs
+    PROJECT_NAME: str = "RAG_Pipeline_Project"
+    UPLOAD_DIR: str = "./uploads"
+    ARTIFACTS_DIR: str = "./artifacts"
+    MAX_FILE_SIZE: int = 50 * 1024 * 1024  # 50 MB
+    ALLOWED_EXTENSIONS: set = {".pdf", ".docx", ".txt", ".pptx", ".xlsx", ".html", ".md"}
+
+    #  //////////////////
+    ####################
     
     class Config:
         env_file = ".env"
         extra = "ignore"  # This will ignore extra fields not defined in the class
 
 settings = Settings()
+
+
+
+
 
 
 

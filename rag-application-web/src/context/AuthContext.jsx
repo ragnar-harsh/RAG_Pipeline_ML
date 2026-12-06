@@ -9,20 +9,17 @@ export const AuthProvider = ({ children }) => {
   });
 
   const login = (email, password) => {
-    // Default credentials: admin@rag.com / password123
+    // Default credentials with user_id
     if (email === 'admin@rag.com' && password === 'password123') {
       const userData = { 
+        id: 1,
         name: 'Admin', 
         email, 
         avatar: 'A',
-        projects: [
-          { id: 1, name: 'RAG Chatbot', description: 'Context-aware Q&A', updated: '2 days ago' },
-          { id: 2, name: 'Document Summarizer', description: 'LLM summarization', updated: '1 week ago' },
-          { id: 3, name: 'Neon Search', description: 'Semantic search engine', updated: '3 days ago' },
-        ]
       };
       setUser(userData);
       localStorage.setItem('rag_user', JSON.stringify(userData));
+      localStorage.setItem('auth_token', 'mock-jwt-token');
       return true;
     }
     return false;
@@ -30,39 +27,25 @@ export const AuthProvider = ({ children }) => {
 
   const signup = (name, email, password) => {
     const userData = { 
+      id: Date.now(),
       name, 
       email, 
       avatar: name.charAt(0).toUpperCase(),
-      projects: []
     };
     setUser(userData);
     localStorage.setItem('rag_user', JSON.stringify(userData));
+    localStorage.setItem('auth_token', 'mock-jwt-token');
     return true;
   };
 
   const logout = () => {
     setUser(null);
     localStorage.removeItem('rag_user');
-  };
-
-  const addProject = (projectName) => {
-    const newProject = {
-      id: Date.now(),
-      name: projectName,
-      description: 'New RAG project',
-      updated: 'just now'
-    };
-    const updatedUser = {
-      ...user,
-      projects: [newProject, ...(user?.projects || [])]
-    };
-    setUser(updatedUser);
-    localStorage.setItem('rag_user', JSON.stringify(updatedUser));
-    return newProject;
+    localStorage.removeItem('auth_token');
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, signup, logout, addProject }}>
+    <AuthContext.Provider value={{ user, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

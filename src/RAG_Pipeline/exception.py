@@ -1,5 +1,5 @@
 import sys
-from src.RAG_Pipeline.logger import logging
+from app.src.RAG_Pipeline.logger import logging
 
 def error_message_details(error, err_details: sys):
     _, _, exc_tb = err_details.exc_info()

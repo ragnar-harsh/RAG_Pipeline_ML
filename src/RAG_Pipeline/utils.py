@@ -9,8 +9,8 @@ from typing import List, Any
 
 from dotenv import load_dotenv
 
-from src.RAG_Pipeline.exception import CustomException
-from src.RAG_Pipeline.logger import logging
+from app.src.RAG_Pipeline.exception import CustomException
+from app.src.RAG_Pipeline.logger import logging
 
 
 load_dotenv()
