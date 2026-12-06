@@ -5,9 +5,12 @@ import pickle
 import numpy as np
 import json
 from pathlib import Path
-from typing import List, Any
+from typing import Dict, List, Any
 
 from dotenv import load_dotenv
+
+
+from langchain_core.messages import HumanMessage
 
 from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
@@ -123,3 +126,53 @@ def import_list_from_artifact(project_name: str, unique_file_id: str) -> List[An
 
     except Exception as e:
         raise CustomException(e, sys)
+
+
+
+
+
+def export_token_count_message_to_json(message: HumanMessage,
+    output_path: str | Path = "artifacts/RAG_Piepeline_Project/token_consumption.json",
+    save_text_preview: bool = True,
+) -> Path:
+    """Export the full multimodal HumanMessage content (text + images) to JSON."""
+    raw_path = str(output_path).lstrip("/\\")
+    path = Path(raw_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Preserve list content (text + image_url blocks) or plain string content
+    if isinstance(message.content, list):
+        serialized_content: List[Dict[str, Any]] | str = message.content
+        text_parts = [
+            block.get("text", "")
+            for block in message.content
+            if isinstance(block, dict) and block.get("type") == "text"
+        ]
+        image_count = sum(
+            1
+            for block in message.content
+            if isinstance(block, dict) and block.get("type") == "image_url"
+        )
+    else:
+        serialized_content = message.content
+        text_parts = [str(message.content)]
+        image_count = 0
+
+    payload: Dict[str, Any] = {
+        "type": message.type,
+        "text_block_count": len(text_parts),
+        "image_count": image_count,
+        "content": serialized_content,
+    }
+
+    if getattr(message, "id", None) is not None:
+        payload["id"] = message.id
+
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    if save_text_preview:
+        preview_path = path.with_suffix(".txt")
+        preview_path.write_text("\n\n".join(text_parts), encoding="utf-8")
+
+    return path

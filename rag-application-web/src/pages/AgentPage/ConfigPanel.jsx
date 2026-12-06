@@ -1,5 +1,4 @@
-// components/ConfigPanel.jsx
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Box,
   Typography,
@@ -16,111 +15,231 @@ import {
   Switch,
   Alert,
   LinearProgress,
+  Tooltip,
+  Snackbar,
+  CircularProgress,
 } from '@mui/material';
 import {
   CloudUpload as UploadIcon,
-  Description as FileIcon,
   Delete as DeleteIcon,
-  Settings as SettingsIcon,
   CheckCircle as CheckIcon,
-  Error as ErrorIcon,
+  Close as CloseIcon,
   InsertDriveFile as PdfIcon,
+  Refresh as RefreshIcon,
 } from '@mui/icons-material';
 
-const ConfigPanel = ({ selectedAgent, onClose }) => {
-  const [documents, setDocuments] = useState([
-    { id: 1, name: 'product_manual.pdf', size: '2.4 MB', status: 'ready', agent: 'general' },
-    { id: 2, name: 'api_documentation.pdf', size: '1.8 MB', status: 'ready', agent: 'general' },
-    { id: 3, name: 'research_paper_2024.pdf', size: '5.2 MB', status: 'processing', agent: 'research' },
-  ]);
+import { DocumentService } from '../../services/DocumentService'; // adjust path
+
+/** Format bytes -> human readable */
+const formatBytes = (bytes) => {
+  if (!bytes || Number.isNaN(Number(bytes))) return '—';
+  const n = Number(bytes);
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+};
+
+/** Format ISO timestamp -> short local date */
+const formatDate = (iso) => {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+};
+
+/** Map a backend document -> UI shape */
+const mapDoc = (d) => ({
+  id: d.id ?? d.document_id,
+  documentId: d.document_id,
+  name: d.file_name ?? d.title ?? 'Untitled',
+  size: formatBytes(d.file_size_bytes),
+  status: d.isActive === false ? 'inactive' : 'ready',
+  createdAt: d.created_at,
+  type: d.file_type,
+});
+
+const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
+  const [documents, setDocuments] = useState([]);
+  const [loadingDocs, setLoadingDocs] = useState(false);
+  const [docsError, setDocsError] = useState(null);
+
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadError, setUploadError] = useState(null);
+
   const [chunkSize, setChunkSize] = useState(512);
   const [useHybridSearch, setUseHybridSearch] = useState(true);
 
-  const agentNames = {
-    general: 'General Assistant',
-    research: 'Research Agent',
-    code: 'Code Assistant',
-    legal: 'Legal Advisor',
-  };
+  const [toast, setToast] = useState({ open: false, msg: '', severity: 'success' });
 
-  const agentDocuments = documents.filter(doc => doc.agent === selectedAgent);
+  const showToast = (msg, severity = 'success') =>
+    setToast({ open: true, msg, severity });
 
-  const handleFileUpload = (event) => {
-    const files = event.target.files;
-    if (!files.length) return;
+  // ---- Load documents for this agent ----
+  const loadDocuments = useCallback(async () => {
+    if (!agentId) {
+      setDocuments([]);
+      return;
+    }
+    setLoadingDocs(true);
+    setDocsError(null);
+    try {
+      const res = await DocumentService.getAgentDocuments(agentId);
+      const list = res?.data?.data ?? res?.data ?? [];
+      setDocuments(Array.isArray(list) ? list.map(mapDoc) : []);
+    } catch (err) {
+      const msg =
+        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to load documents';
+      setDocsError(msg);
+    } finally {
+      setLoadingDocs(false);
+    }
+  }, [agentId]);
 
-    setUploading(true);
-    setUploadProgress(0);
+  useEffect(() => {
+    loadDocuments();
+  }, [loadDocuments]);
 
-    // Simulate upload progress
-    const interval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setUploading(false);
-          // Add new document
-          const newDoc = {
-            id: Date.now(),
-            name: files[0].name,
-            size: `${(files[0].size / 1024 / 1024).toFixed(1)} MB`,
-            status: 'ready',
-            agent: selectedAgent,
-          };
-          setDocuments(prev => [...prev, newDoc]);
-          return 0;
-        }
-        return prev + 10;
-      });
-    }, 200);
-  };
+  // ---- Upload ----
+  const handleFileUpload = useCallback(
+    async (event) => {
+      const file = event.target.files?.[0];
+      if (!file || !agentId) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append(
+        'project_name',
+        projectName || `project_${projectId ?? 'default'}`
+      );
+
+      setUploading(true);
+      setUploadProgress(0);
+      setUploadError(null);
+
+      try {
+        await DocumentService.ingestDocument(agentId, formData, {
+          onUploadProgress: (e) => {
+            if (e.total) {
+              setUploadProgress(Math.round((e.loaded * 100) / e.total));
+            }
+          },
+        });
+        showToast(`"${file.name}" ingested successfully`, 'success');
+        await loadDocuments(); // refresh list from server
+      } catch (err) {
+        const msg =
+          err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          err?.message ||
+          'Upload failed';
+        setUploadError(msg);
+        showToast(msg, 'error');
+      } finally {
+        setUploading(false);
+        setUploadProgress(0);
+        event.target.value = ''; // allow re-selecting same file
+      }
+    },
+    [agentId, projectId, projectName, loadDocuments]
+  );
 
   const handleDelete = (id) => {
-    setDocuments(prev => prev.filter(doc => doc.id !== id));
+    // TODO: wire to a delete endpoint when available
+    setDocuments((prev) => prev.filter((doc) => doc.id !== id));
   };
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
       {/* Header */}
-      <Box sx={{ mb: 2 }}>
-        <Typography
-          variant="h6"
-          sx={{
-            background: 'linear-gradient(45deg, #ff00e5, #ff0088)',
-            backgroundClip: 'text',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            fontWeight: 700,
-            mb: 0.5,
-          }}
-        >
-          Configuration
-        </Typography>
-        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
-          Documents for {agentNames[selectedAgent]}
-        </Typography>
+      <Box sx={{ mb: 2, display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              background: 'linear-gradient(45deg, #ff00e5, #ff0088)',
+              backgroundClip: 'text',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              fontWeight: 700,
+              mb: 0.5,
+            }}
+          >
+            Configuration
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
+            Documents for Agent&nbsp;#{agentId ?? '—'}
+          </Typography>
+        </Box>
+
+        <Tooltip title="Refresh">
+          <span>
+            <IconButton
+              size="small"
+              onClick={loadDocuments}
+              disabled={loadingDocs || !agentId}
+              sx={{
+                color: '#00e5ff',
+                background: 'rgba(0,229,255,0.08)',
+                border: '1px solid rgba(0,229,255,0.25)',
+                '&:hover': { background: 'rgba(0,229,255,0.18)' },
+              }}
+            >
+              <RefreshIcon fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
+
+        {onClose && (
+          <Tooltip title="Close configuration">
+            <IconButton
+              size="small"
+              onClick={onClose}
+              sx={{
+                color: '#fff',
+                background: 'rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.15)',
+                '&:hover': {
+                  background: 'rgba(255,0,229,0.2)',
+                  borderColor: 'rgba(255,0,229,0.5)',
+                  boxShadow: '0 0 16px rgba(255,0,229,0.4)',
+                },
+              }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
 
       <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)', mb: 2 }} />
 
-      {/* Upload Section */}
+      {/* Upload */}
       <Box sx={{ mb: 3 }}>
         <input
-          accept=".pdf,.txt,.doc,.docx,.md"
+          accept=".pdf"
           style={{ display: 'none' }}
-          id="file-upload"
+          id={`file-upload-${agentId}`}
           type="file"
           onChange={handleFileUpload}
-          multiple
         />
-        <label htmlFor="file-upload">
+        <label htmlFor={`file-upload-${agentId}`}>
           <Button
             fullWidth
             variant="outlined"
             component="span"
             startIcon={<UploadIcon />}
-            disabled={uploading}
+            disabled={uploading || !agentId}
             sx={{
               borderColor: 'rgba(255, 0, 229, 0.5)',
               color: '#ff00e5',
@@ -133,13 +252,14 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
               },
             }}
           >
-            {uploading ? 'Uploading...' : 'Upload Documents'}
+            {uploading ? 'Uploading…' : 'Upload PDF'}
           </Button>
         </label>
+
         {uploading && (
           <Box sx={{ mt: 1 }}>
             <LinearProgress
-              variant="determinate"
+              variant={uploadProgress > 0 ? 'determinate' : 'indeterminate'}
               value={uploadProgress}
               sx={{
                 '& .MuiLinearProgress-bar': {
@@ -148,18 +268,52 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
               }}
             />
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)', mt: 0.5 }}>
-              {uploadProgress}% uploaded
+              {uploadProgress > 0 ? `${uploadProgress}% uploaded` : 'Processing document…'}
             </Typography>
           </Box>
+        )}
+
+        {uploadError && (
+          <Alert
+            severity="error"
+            onClose={() => setUploadError(null)}
+            sx={{
+              mt: 1.5,
+              background: 'rgba(255,60,90,0.1)',
+              border: '1px solid rgba(255,60,90,0.3)',
+              '& .MuiAlert-icon': { color: '#ff5c8a' },
+            }}
+          >
+            {uploadError}
+          </Alert>
         )}
       </Box>
 
       {/* Documents List */}
       <Box sx={{ flex: 1, overflow: 'auto', mb: 2 }}>
-        <Typography variant="subtitle2" sx={{ mb: 1, color: 'rgba(255,255,255,0.7)' }}>
-          Uploaded Documents ({agentDocuments.length})
-        </Typography>
-        {agentDocuments.length === 0 ? (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+          <Typography variant="subtitle2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
+            Uploaded Documents ({documents.length})
+          </Typography>
+          {loadingDocs && <CircularProgress size={14} sx={{ color: '#00e5ff' }} />}
+        </Box>
+
+        {docsError && (
+          <Alert
+            severity="error"
+            onClose={() => setDocsError(null)}
+            sx={{
+              mb: 1,
+              background: 'rgba(255,60,90,0.1)',
+              border: '1px solid rgba(255,60,90,0.3)',
+              '& .MuiAlert-icon': { color: '#ff5c8a' },
+            }}
+          >
+            {docsError}
+          </Alert>
+        )}
+
+        {!loadingDocs && !docsError && documents.length === 0 ? (
           <Alert
             severity="info"
             sx={{
@@ -172,7 +326,7 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
           </Alert>
         ) : (
           <List dense>
-            {agentDocuments.map((doc) => (
+            {documents.map((doc) => (
               <ListItem
                 key={doc.id}
                 sx={{
@@ -210,10 +364,20 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
                     sx: { fontSize: '0.8rem' },
                   }}
                   secondary={
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
                       <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)' }}>
                         {doc.size}
                       </Typography>
+                      {doc.createdAt && (
+                        <>
+                          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.25)' }}>
+                            ·
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)' }}>
+                            {formatDate(doc.createdAt)}
+                          </Typography>
+                        </>
+                      )}
                       {doc.status === 'ready' ? (
                         <Chip
                           icon={<CheckIcon sx={{ fontSize: '12px' }} />}
@@ -228,7 +392,7 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
                         />
                       ) : (
                         <Chip
-                          label="Processing"
+                          label={doc.status}
                           size="small"
                           sx={{
                             height: 18,
@@ -294,6 +458,31 @@ const ConfigPanel = ({ selectedAgent, onClose }) => {
           }
         />
       </Box>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3500}
+        onClose={() => setToast((t) => ({ ...t, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert
+          severity={toast.severity}
+          onClose={() => setToast((t) => ({ ...t, open: false }))}
+          sx={{
+            background:
+              toast.severity === 'error'
+                ? 'rgba(255,60,90,0.15)'
+                : 'rgba(0,229,255,0.15)',
+            border: `1px solid ${
+              toast.severity === 'error' ? 'rgba(255,60,90,0.4)' : 'rgba(0,229,255,0.4)'
+            }`,
+            color: '#fff',
+            backdropFilter: 'blur(12px)',
+          }}
+        >
+          {toast.msg}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

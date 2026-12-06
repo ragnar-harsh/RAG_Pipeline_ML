@@ -5,12 +5,15 @@ import MenuIcon from '@mui/icons-material/Menu';
 import Sidebar from './ChatSidebar';
 import ChatWindow from './ChatWindow';
 import ConfigPanel from '../AgentPage/ConfigPanel';
+import { useParams } from 'react-router-dom';
 
 const DRAWER_WIDTH = 280;
 const CONFIG_WIDTH = 320;
 
+// const ChatLayout = (projectId, agentId) => {
 const ChatLayout = () => {
   const theme = useTheme();
+  const { projectId, agentId } = useParams();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isTablet = useMediaQuery(theme.breakpoints.down('lg'));
   
@@ -88,6 +91,8 @@ const ChatLayout = () => {
           onToggleConfig={() => setConfigOpen(!configOpen)}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           isMobile={isMobile}
+          projectId={projectId}
+          agentId={agentId}
         />
       </Box>
 
@@ -112,6 +117,8 @@ const ChatLayout = () => {
         <ConfigPanel
           selectedAgent={selectedAgent}
           onClose={() => isTablet && setConfigOpen(false)}
+          agentId={agentId}
+          projectId={projectId}
         />
       </Drawer>
     </Box>

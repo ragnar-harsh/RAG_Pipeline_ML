@@ -68,6 +68,7 @@ class AgentBase(BaseModel):
     instructions: Optional[str] = None
     user_id: int
     project_id: int
+    collection_id: Optional[str] = None
 
 class AgentCreate(AgentBase):
     pass
@@ -314,7 +315,7 @@ class IngestResponse(BaseModel):
 
 
 class QueryRequest(BaseModel):
-    file_id: str
+    agent_id: int
     query: str
     k: int = 3
 

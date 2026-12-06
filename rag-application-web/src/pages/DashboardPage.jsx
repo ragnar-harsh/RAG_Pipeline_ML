@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Container, Grid, Typography, TextField, InputAdornment, Snackbar, Alert, CircularProgress } from '@mui/material';
-import { Search, Add } from '@mui/icons-material';
+import { Search, Add, Refresh } from '@mui/icons-material';
 import { Navbar } from '../components/common/Navbar';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { ProjectDialog } from '../components/projects/ProjectDialog';
@@ -190,14 +190,14 @@ export const DashboardPage = () => {
             
           </Grid>
           <Grid item xs={12} md={4}>
-            <NeonButton variant="contained" intent="refresh"
+            <NeonButton variant="contained" intent="refresh" startIcon={<Refresh />}
               sx={{ 
                 height: '100%', 
                 minHeight: '56px'
               }}
-              onClick={() => navigate('/Chat')}
+              onClick={() => dispatch(fetchProjects())}
             >
-              Start Chat
+              Refresh
             </NeonButton>
             
           </Grid>

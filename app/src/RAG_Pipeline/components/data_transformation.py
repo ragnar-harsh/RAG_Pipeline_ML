@@ -15,8 +15,12 @@ from langchain.messages import HumanMessage
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
+from langchain_groq import ChatGroq
+from dotenv import load_dotenv
 
+load_dotenv()
 
+os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
 
 
@@ -29,15 +33,45 @@ class DataTransformationConfig:
 
 
 
+# class DataTransformation:
+
+#     def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2") -> None:
+#         self.embedding_model = HuggingFaceEmbeddings(model_name=model_name)
+#         # pass
+#         # self.data_transformation_config = DataTransformation()
 class DataTransformation:
 
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2") -> None:
-        self.embedding_model = HuggingFaceEmbeddings(model_name=model_name)
-        # pass
-        # self.data_transformation_config = DataTransformation()
+    def __init__(self, eb_model_name: str | None = None) -> None:
+        resolved_model = (
+            eb_model_name
+            or os.getenv("EMBEDDING_MODEL_NAME")
+            or "sentence-transformers/all-MiniLM-L6-v2"
+        )
+        self.embedding_model = HuggingFaceEmbeddings(model_name=resolved_model)
+
+        # resolved_llm_model = (
+        #     llm_model
+        #     or os.getenv("LLM_MODEL_NAME")
+        #     or "deepseek-v3.1:681b-cloud"
+        # )
+        # self.llm_model = resolved_llm_model
+        # print("===============" + os.environ.get("GROQ_API_KEY") + "=====================")
+
+        self.llm_model = ChatGroq(
+            model=os.getenv("LLM_MODEL_NAME") or "meta-llama/llama-prompt-guard-2-86m",
+            temperature=os.getenv("TEMPERATURE"),
+            max_retries=os.getenv("MAX_RETRIES")
+        )
+
+        self.max_chars = os.getenv('MAX_CHARS')
+        self.new_chunks_after = os.getenv('NEW_CHUNK_AFTER')
+        self.merge_chunks_under = os.getenv('MERGE_CHUNKS_UNDER')
     
     def _get_embedding_model(self):
         return self.embedding_model
+    
+    def _get_llm_model(self):
+        return self.llm_model
 
     
 
@@ -118,15 +152,17 @@ class DataTransformation:
 
 
 
-    def create_AI_enhanced_summary(self, text: str, tables: List[str], images: List[str], model='deepseek-v3.1:671b-cloud', temp = 0) -> str:
+    def create_AI_enhanced_summary(self, text: str, tables: List[str], images: List[str]) -> str:
         """Create AI Enhanced Summary for Mixed Content"""
 
         try:
 
-            llm_model = ChatOllama(
-                model=model,
-                temperature=temp
-            )
+            # llm_model = ChatOllama(
+            #     model=self._get_llm_model(),
+            #     temperature=temp
+            # )
+
+            llm_model = self._get_llm_model()
 
             prompt_text = f"""You are creating a searchable description for document content retrieval.
             

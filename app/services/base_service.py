@@ -11,8 +11,17 @@ UpdateSchemaType = TypeVar("UpdateSchemaType")
 class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     def __init__(self, model: Type[ModelType]):
         self.model = model
-    
+
     def get_all(self, db: Session, skip: int = 0, limit: int = 100) -> List[ModelType]:
+        return (
+            db.query(self.model)
+            .filter(self.model.isActive.is_(True))
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+    
+    def get_all_records(self, db: Session, skip: int = 0, limit: int = 100) -> List[ModelType]:
         return db.query(self.model).offset(skip).limit(limit).all()
     
     def get_by_id(self, db: Session, id: int) -> Optional[ModelType]:
@@ -63,8 +72,25 @@ class BaseService(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Database integrity error: {error_msg}"
             )
-    
+
     def delete(self, db: Session, id: int) -> bool:
+        db_obj = self.get_by_id(db, id)
+        if not db_obj:
+            return False
+        try:
+            db_obj.isActive = False
+            db.add(db_obj)
+            db.commit()
+            return True
+        except IntegrityError as e:
+            db.rollback()
+            error_msg = str(e.orig) if hasattr(e, "orig") else str(e)
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Database integrity error: {error_msg}",
+            )
+    
+    def deletePermanent(self, db: Session, id: int) -> bool:
         db_obj = self.get_by_id(db, id)
         if not db_obj:
             return False

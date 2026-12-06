@@ -52,6 +52,7 @@ class Agent(Base):
     project_id = Column(Integer, ForeignKey("projects.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     isActive = Column(Boolean, default=True)
+    collection_id = Column(String(36), unique=True, index=True, nullable=False)
     
     # Relationships
     user = relationship("User", back_populates="agents")

@@ -8,6 +8,7 @@ import { useAuth } from './context/AuthContext';
 import { NeonButtonGroup } from './pages/ButtonGroup';
 import ChatLayout from './pages/ChatPage/ChatLayout';
 import { ProjectAgents } from './pages/AgentPage/ProjectAgents';
+// import { ChatRouteGuard } from './pages/ChatPage/ChatRouteGuard';
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
@@ -24,6 +25,8 @@ export const AppRoutes = () => {
       {/* <Route path="/Project/:projectId/Agents" element={<ProjectAgents />} /> */}
       <Route path="/Project/:projectId/Agents" element={<ProjectAgents />} />
       <Route path="/Project/:projectId/Agents/:agentId/Chat" element={<ChatLayout />} />
+
+      {/* <Route path="/Project/:projectId/Agents/:agentId/Chat" element={<ChatRouteGuard />} /> */}
       <Route 
         path="/dashboard" 
         element={

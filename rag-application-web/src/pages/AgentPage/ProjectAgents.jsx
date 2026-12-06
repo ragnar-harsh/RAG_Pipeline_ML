@@ -1,50 +1,3 @@
-// import { useEffect } from 'react';
-// import { useParams } from 'react-router-dom';
-// import { useDispatch, useSelector } from 'react-redux';
-// import { Box, Typography } from '@mui/material';
-// import { fetchProjects } from '../../redux/ProjectSlice';
-
-// export const ProjectAgents = () => {
-//   const params = useParams();
-//   // Fallback in case the route defines :id or :project_id instead of :projectId
-//   const projectId = params.projectId ?? params.id ?? params.project_id;
-
-//   const dispatch = useDispatch();
-//   const projectsState = useSelector((state) => state.projects);
-//   const projectList = Array.isArray(projectsState?.items)
-//     ? projectsState.items
-//     : Array.isArray(projectsState?.projects)
-//     ? projectsState.projects
-//     : [];
-
-//   const project = projectList.find(
-//     (item) => String(item.id ?? item._id) === String(projectId)
-//   );
-
-//   useEffect(() => {
-//     if (projectId && projectList.length === 0 && !projectsState?.loading) {
-//       dispatch(fetchProjects());
-//     }
-//   }, [dispatch, params, projectId, projectList.length, projectsState?.loading]);
-
-//   // Support both `title` and `name` fields
-//   const projectName = project?.title ?? project?.name ?? 'Unknown Project';
-
-//   return (
-//     <Box sx={{ p: 3 }}>
-//       <Typography variant="h5" sx={{ color: '#e0f7fa' }}>
-//         {projectName}
-//       </Typography>
-//       <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', mt: 0.5 }}>
-//         Project ID: {projectId ?? 'Not found in URL'}
-//       </Typography>
-//     </Box>
-//   );
-// };
-
-
-
-
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -457,11 +410,10 @@ export const ProjectAgents = () => {
               {/* Existing ConfigPanel — scoped per agent */}
               <Paper elevation={0} sx={{ ...glassSx, overflow: 'hidden' }}>
                 <ConfigPanel
-                  selectedAgent={getId(selected)}
-                  agentName={selected.name}
+                  agentId={getId(selected)}
                   projectId={projectId}
-                  userId={userId}
-                  onClose={() => {}}
+                  projectName={projectName}          // project?.title ?? project?.name
+                  onClose={handleCloseDetail}        // closes detail + config together
                 />
               </Paper>
             </Grid>

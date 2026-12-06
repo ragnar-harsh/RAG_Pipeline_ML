@@ -1,22 +1,32 @@
-from fastapi import APIRouter, File, Form, UploadFile, HTTPException
+import hashlib
+from pathlib import Path
 
-from app.models.pydantic_models import IngestResponse, QueryRequest, QueryResponse
-from app.services.ingestion_service import DocumentService
+from fastapi import APIRouter, File, Form, UploadFile, HTTPException, Depends
+from sqlalchemy.orm import Session
+
+from app.models.pydantic_models import IngestResponse, QueryRequest, QueryResponse, DocumentCreate
+from app.services.ingestion_service import IngestionService
+from app.services.document_service import DocumentService
 from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
+from app.core.database import get_db
 
 
 router = APIRouter(prefix="/RAG", tags=["RAG Pipeline API"])
-service = DocumentService()
+service = IngestionService()
+document_service = DocumentService()
 
 
 @router.post("/ingest", response_model=IngestResponse, status_code=200)
 async def ingest_document(
+    agent_id: int,
     file: UploadFile = File(..., description="PDF file to process"),
     project_name: str = Form(
         default="RAG_Pipeline_Project",
         description="Project name",
     ),
+    db: Session = Depends(get_db)
+    
 ):
     """
     Ingest a PDF through the RAG pipeline.
@@ -31,7 +41,34 @@ async def ingest_document(
 
     try:
         # Return the dict directly — FastAPI serialises via IngestResponse.
-        return await service.ingest(file=file, project_name=project_name)
+        result = await service.ingest(db, agent_id, file=file, project_name=project_name)
+
+        # 2. Persist a document record using the ingestion result
+        try:
+            document_payload = DocumentCreate(
+                file_name=result["filename"],
+                file_path=result["artifacts"]["vector_store"],   # where the DB lives
+                file_type="application/pdf",
+                file_size_bytes=_file_size_bytes(file),
+                title=Path(result["filename"]).stem,
+                summary=result.get("summary") or "",
+                checksum=result.get("checksum") or _checksum_from_file_id(result["file_id"]),
+                agent_id=agent_id,
+            )
+            document_service.create(db, document_payload)
+
+        except Exception as db_exc:
+            # Pipeline succeeded — don't fail the request over a DB write.
+            # Log and surface via result so callers know.
+            logging.exception("Failed to persist document record for %s", result.get("file_id"))
+            result["document_record_created"] = False
+            result["document_record_error"] = str(db_exc)
+            return result
+
+        result["document_record_created"] = True
+        return result
+
+    
     except CustomException:
         logging.exception("Ingestion failed")
         raise
@@ -60,13 +97,37 @@ async def retrieve_chunks(payload: QueryRequest):
 
 
 @router.post("/query", response_model=QueryResponse, status_code=200)
-async def query_document(payload: QueryRequest):
+async def query_document(payload: QueryRequest, db: Session = Depends(get_db)):
     """Full RAG: retrieve + generate a multimodal answer."""
     try:
         result = service.answer(
-            file_id=payload.file_id, query=payload.query, k=payload.k
+            db,
+            agent_id=payload.agent_id,
+            query=payload.query, 
+            k=payload.k
         )
     except CustomException as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
     return QueryResponse(**result)
+
+
+
+
+
+def _file_size_bytes(upload: UploadFile) -> int:
+    """Return file size without consuming the stream."""
+    try:
+        # Already fully read into temp file by the service, so .file.seek works
+        current = upload.file.tell()
+        upload.file.seek(0, 2)
+        size = upload.file.tell()
+        upload.file.seek(current)
+        return size
+    except Exception:
+        return 0
+
+
+def _checksum_from_file_id(file_id: str) -> str:
+    """Deterministic checksum derived from file_id when no raw bytes are handy."""
+    return hashlib.sha256(file_id.encode()).hexdigest()

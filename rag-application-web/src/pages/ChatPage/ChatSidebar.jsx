@@ -23,6 +23,7 @@ import {
   Chat as ChatIcon,
   Delete as DeleteIcon,
   SmartToy as AgentIcon,
+  ArrowBack as ArrowBackIcon,
 } from '@mui/icons-material';
 
 const agents = [
@@ -76,6 +77,9 @@ const ChatSidebar = ({ selectedAgent, setSelectedAgent, selectedChat, setSelecte
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
       {/* Header */}
       <Box sx={{ mb: 3 }}>
+        <IconButton onClick={() => window.history.back()} sx={{ color: '#00e5ff' }}>
+          <ArrowBackIcon />
+        </IconButton>
         <Typography
           variant="h6"
           sx={{

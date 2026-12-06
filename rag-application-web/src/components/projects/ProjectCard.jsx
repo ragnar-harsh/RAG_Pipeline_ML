@@ -117,6 +117,7 @@ export const ProjectCard = ({ project, onSelect, onEdit, onDelete, onView }) => 
         onClick={handleCardClick}
         sx={{
           p: 2,
+          // m: 3,
           height: '100%',
           minWidth: '520px',
           cursor: 'pointer',

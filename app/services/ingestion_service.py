@@ -9,14 +9,21 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import UploadFile
+from sqlalchemy.orm import Session
 
 from langchain_core.messages import HumanMessage
 from langchain_ollama import ChatOllama
+from langchain_groq import ChatGroq
 
 from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
 from app.src.RAG_Pipeline.components.data_ingestion import DataIngestion
 from app.src.RAG_Pipeline.components.data_transformation import DataTransformation
+from app.src.RAG_Pipeline.utils import export_token_count_message_to_json
+from app.services.agent_service import AgentService
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 TEMP_UPLOAD_DIR = Path("./temp_uploads")
@@ -25,27 +32,46 @@ TEMP_UPLOAD_DIR.mkdir(exist_ok=True)
 VECTOR_STORE_ROOT = Path(os.getenv("VECTOR_STORE_ROOT", "./vector_stores"))
 VECTOR_STORE_ROOT.mkdir(exist_ok=True)
 
+os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
-class DocumentService:
+
+
+class IngestionService:
     """Orchestrates the RAG ingestion + transformation pipeline."""
 
     def __init__(self) -> None:
         self.data_ingestion = DataIngestion()
         self.data_transformer = DataTransformation()
+        self.llm_model = ChatGroq(
+            model=os.getenv("LLM_MODEL_NAME") or "meta-llama/llama-prompt-guard-2-86m",
+            temperature=os.getenv("TEMPERATURE"),
+            max_retries=os.getenv("MAX_RETRIES")
+        )
+
+
+
+    def _get_llm_model(self):
+        return self.llm_model
 
     # ------------------------------------------------------------------ #
     # Public API
     # ------------------------------------------------------------------ #
     async def ingest(
         self,
+        db: Session,
+        agent_id: int,
         file: UploadFile,
         project_name: str = "RAG_Pipeline_Project",
+        
     ) -> Dict[str, Any]:
         """
         Ingest an uploaded PDF, chunk it, summarize chunks, build a vector
         store, and return a structured summary of the run.
         """
-        file_id = self._generate_file_id()
+
+        agent_service = AgentService()
+
+        file_id = agent_service.get_collection_id(db, agent_id)
         temp_file_path: Optional[Path] = None
 
         try:
@@ -150,7 +176,8 @@ class DocumentService:
     # ================================================================== #
     def answer(
         self,
-        file_id: str,
+        db: Session,
+        agent_id: str,
         query: str,
         k: int = 3,
     ) -> Dict[str, Any]:
@@ -159,6 +186,9 @@ class DocumentService:
         answer using text + tables + images extracted from each chunk.
         """
         try:
+            agent_service = AgentService()
+            file_id = agent_service.get_collection_id(db, agent_id)
+            
             rt_chunks = self.retrieve(file_id=file_id, query=query, k=k)
             answer_text = self.generate_answer(rt_chunks, query)
             return {
@@ -179,10 +209,11 @@ class DocumentService:
     def generate_answer(self, rt_chunks: List[Any], query: str) -> str:
         """Generate the final answer using multi-model content from chunks."""
         try:
-            llm_model = ChatOllama(
-                model="deepseek-v3.1:671b-cloud",
-                temperature=0,
-            )
+            # llm_model = ChatOllama(
+            #     model="deepseek-v3.1:671b-cloud",
+            #     temperature=0,
+            # )
+            llm_model = self._get_llm_model()
 
             prompt_txt = (
                 "Based on the following documents, please answer this question: "
@@ -229,6 +260,12 @@ class DocumentService:
                         })
 
             message = HumanMessage(content=message_content)
+
+            try:
+                p = export_token_count_message_to_json(message=message)
+            except Exception as e:
+                logging.error("Export failed: %s", e)
+
             response = llm_model.invoke([message])
             return response.content
 
