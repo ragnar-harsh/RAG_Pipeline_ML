@@ -6,7 +6,7 @@ import json
 
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, AsyncGenerator, Iterator
 
 from fastapi import UploadFile
 from sqlalchemy.orm import Session
@@ -272,6 +272,112 @@ class IngestionService:
         except Exception as exc:
             logging.error("Answer generation failed: %s", exc)
             return "Sorry, I encountered an error while generating the answer"
+
+
+
+    async def answer_stream(
+        self,
+        db: Session,
+        agent_id: str,
+        query: str,
+        k: int = 3,
+    ) -> AsyncGenerator[str, None]:
+        """
+        Full RAG (retrieve → stream generation).
+        Yields SSE-formatted ``data: ...\\n\\n`` frames.
+        """
+        import json as _json
+
+        # 1. Retrieval (unchanged — fast, non-streaming)
+        try:
+            agent_service = AgentService()
+            file_id = agent_service.get_collection_id(db, agent_id)
+            
+            rt_chunks = self.retrieve(file_id=file_id, query=query, k=k)
+        except CustomException as exc:
+            yield f"event: error\ndata: {_json.dumps({'error': str(exc)})}\n\n"
+            return
+
+        # 2. Emit a metadata frame with sources BEFORE the answer
+        sources = [self._doc_to_summary(doc) for doc in rt_chunks]
+        yield f"event: sources\ndata: {_json.dumps(sources)}\n\n"
+
+        # 3. Stream generation tokens
+        for delta in self.generate_answer_stream(rt_chunks, query):
+            # SSE requires escaping newlines within data frames
+            safe = delta.replace("\n", "\\n")
+            yield f"event: token\ndata: {_json.dumps(safe)}\n\n"
+
+        # 4. Terminator
+        yield "event: done\ndata: {}\n\n"
+    
+    
+    
+    
+        
+    
+        # ------------------------------------------------------------------ #
+        # Your multimodal prompt + generation (moved verbatim, with fixes)
+        # ------------------------------------------------------------------ #
+    def generate_answer_stream(self, rt_chunks: List[Any], query: str) -> Iterator[str]:
+        """
+        Streaming variant of generate_answer.
+        Yields text deltas as they arrive from ChatOllama.
+        """
+        try:
+            llm_model = self._get_llm_model()
+
+            # ---- identical prompt construction to generate_answer ----
+            prompt_txt = (
+                "Based on the following documents, please answer this question: "
+                f"{query}\nCONTENT TO ANALYZE:\n"
+            )
+            for i, chunk in enumerate(rt_chunks):
+                prompt_txt += f"---Document {i + 1} ----\n"
+                if "original_content" in chunk.metadata:
+                    original_data = json.loads(chunk.metadata["original_content"])
+                    raw_txt = original_data.get("raw_text", "")
+                    if raw_txt:
+                        prompt_txt += f"TEXT: \n{raw_txt}\n\n"
+                    tables_html = original_data.get("tables_html", [])
+                    if tables_html:
+                        prompt_txt += "TABLES:\n"
+                        for j, table in enumerate(tables_html):
+                            prompt_txt += f"Table {j + 1}:\n{table}\n\n"
+                prompt_txt += "\n"
+
+            prompt_txt += (
+                "Please provide a clear, comprehensive answer using the text, "
+                "tables and images above. If the document doesn't contain "
+                "sufficient information to answer the question, say "
+                '"I don\'t have enough information to answer that question '
+                'based on the provided documents."\n\nANSWER:'
+            )
+
+            message_content: List[Dict[str, Any]] = [
+                {"type": "text", "text": prompt_txt}
+            ]
+            for chunk in rt_chunks:
+                if "original_content" in chunk.metadata:
+                    original_data = json.loads(chunk.metadata["original_content"])
+                    for image in original_data.get("images_base64", []):
+                        message_content.append({
+                            "type": "image_url",
+                            "image_url": {"url": f"data:image/jpeg;base64, {image}"},
+                        })
+
+            message = HumanMessage(content=message_content)
+
+            # ---- the ONLY real change: .stream() instead of .invoke() ----
+            for piece in llm_model.stream([message]):
+                # LangChain chunk objects expose .content for the text delta
+                text = getattr(piece, "content", "")
+                if text:
+                    yield text
+
+        except Exception as exc:
+            logging.error("Streaming generation failed: %s", exc)
+            yield "\n[error: generation failed]"
 
     # ================================================================== #
     # HELPERS

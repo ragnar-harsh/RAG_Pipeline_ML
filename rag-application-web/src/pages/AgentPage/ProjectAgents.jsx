@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Box, Typography, Button, Grid, Paper, Divider, IconButton, Tooltip, Alert, Snackbar, CircularProgress,
-  Avatar, Chip, TextField,
+  Avatar, Chip, TextField, Switch, FormControlLabel,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -47,7 +47,7 @@ export const ProjectAgents = () => {
   const projectId = params.projectId ?? params.id ?? params.project_id;
 
   const dispatch = useDispatch();
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // ---- Projects (same pattern you already had) ----
   const projectsState = useSelector((state) => state.projects);
@@ -65,12 +65,10 @@ export const ProjectAgents = () => {
 
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
+  const [streamChat, setStreamChat] = useState(true);
   const [dialog, setDialog] = useState({ open: false, mode: 'create', data: null });
   const [confirm, setConfirm] = useState({ open: false, data: null });
   const [toast, setToast] = useState({ open: false, msg: '', severity: 'success' });
-
-
-
 
   // ---- Bootstrap ----
   useEffect(() => {
@@ -106,8 +104,6 @@ export const ProjectAgents = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [selected, dialog.open, confirm.open]);
 
-
-
   const handleCloseDetail = () => setSelected(null);
 
   const handleSelectAgent = (agent) => {
@@ -117,15 +113,9 @@ export const ProjectAgents = () => {
     );
   };
 
-
-
-
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const scoped = agents.filter((a) => {
-      // If backend returns project-scoped data, this is harmless.
-      // If it returns everything, we still keep them because the backend
-      // itself may scope by user. Frontend check is on project_id if present.
       if (a.project_id != null && projectId != null) {
         return String(a.project_id) === String(projectId);
       }
@@ -138,9 +128,6 @@ export const ProjectAgents = () => {
         (a.description || '').toLowerCase().includes(q)
     );
   }, [agents, search, projectId]);
-
-
-
 
   // ---- CRUD handlers ----
   const openCreate = () => setDialog({ open: true, mode: 'create', data: null });
@@ -187,6 +174,12 @@ export const ProjectAgents = () => {
       setToast({ open: true, msg: 'Agent deleted', severity: 'success' });
     } catch (_) {}
     closeConfirm();
+  };
+
+  const handleOpenChat = () => {
+    if (!selected) return;
+    const query = new URLSearchParams({ stream: String(streamChat) }).toString();
+    navigate(`./${getId(selected)}/Chat?${query}`);
   };
 
   // ---- Render ----
@@ -281,10 +274,16 @@ export const ProjectAgents = () => {
                 <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.55)', mb: 2 }}>
                   Create your first agent to start chatting with your documents.
                 </Typography>
-                <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate} sx={{
-                  background: 'linear-gradient(45deg, #00e5ff, #0088ff)',
-                  color: '#000', fontWeight: 700,
-                }}>
+                <Button
+                  variant="contained"
+                  startIcon={<AddIcon />}
+                  onClick={openCreate}
+                  sx={{
+                    background: 'linear-gradient(45deg, #00e5ff, #0088ff)',
+                    color: '#000',
+                    fontWeight: 700,
+                  }}
+                >
                   Create Agent
                 </Button>
               </Paper>
@@ -295,9 +294,7 @@ export const ProjectAgents = () => {
                     <AgentCard
                       agent={agent}
                       isSelected={selected && String(getId(selected)) === String(getId(agent))}
-                      // onSelect={setSelected}
-                      onSelect={handleSelectAgent}   // 👈 changed from setSelected
-
+                      onSelect={handleSelectAgent}
                       onEdit={openEdit}
                       onDelete={askDelete}
                     />
@@ -389,21 +386,61 @@ export const ProjectAgents = () => {
                   {selected.instructions || '—'}
                 </Box>
 
-                <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
-                  <Chip icon={<ChatIcon fontSize="small" />} label="Open Chat" onClick={() => {
-                    // navigate to chat page, passing agentId + projectId
-                    navigate(`./${getId(selected)}/Chat`);
-                  }} sx={{
-                    background: 'rgba(0,229,255,0.12)',
-                    color: '#00e5ff',
-                    border: '1px solid rgba(0,229,255,0.35)',
-                    cursor: 'pointer',
-                  }} />
-                  <Chip icon={<SettingsIcon fontSize="small" />} label="Documents & Config below" sx={{
-                    background: 'rgba(255,0,229,0.12)',
-                    color: '#ff00e5',
-                    border: '1px solid rgba(255,0,229,0.35)',
-                  }} />
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2, flexWrap: 'wrap' }}>
+                  <Chip
+                    icon={<ChatIcon fontSize="small" />}
+                    label="Open Chat"
+                    onClick={handleOpenChat}
+                    sx={{
+                      background: 'rgba(0,229,255,0.12)',
+                      color: '#00e5ff',
+                      border: '1px solid rgba(0,229,255,0.35)',
+                      cursor: 'pointer',
+                    }}
+                  />
+
+                  <Tooltip title="Toggle streaming responses vs. standard (non-streaming) chat">
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          size="small"
+                          checked={streamChat}
+                          onChange={(e) => setStreamChat(e.target.checked)}
+                          sx={{
+                            '& .MuiSwitch-switchBase.Mui-checked': {
+                              color: '#00e5ff',
+                            },
+                            '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                              backgroundColor: 'rgba(0,229,255,0.55)',
+                            },
+                          }}
+                        />
+                      }
+                      label={
+                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.8)', fontWeight: 600 }}>
+                          {streamChat ? 'Stream Chat: ON' : 'Stream Chat: OFF'}
+                        </Typography>
+                      }
+                      sx={{
+                        m: 0,
+                        px: 1.2,
+                        py: 0.2,
+                        borderRadius: 999,
+                        background: 'rgba(255,255,255,0.04)',
+                        border: '1px solid rgba(255,255,255,0.12)',
+                      }}
+                    />
+                  </Tooltip>
+
+                  <Chip
+                    icon={<SettingsIcon fontSize="small" />}
+                    label="Documents & Config below"
+                    sx={{
+                      background: 'rgba(255,0,229,0.12)',
+                      color: '#ff00e5',
+                      border: '1px solid rgba(255,0,229,0.35)',
+                    }}
+                  />
                 </Box>
               </Paper>
 
@@ -412,8 +449,8 @@ export const ProjectAgents = () => {
                 <ConfigPanel
                   agentId={getId(selected)}
                   projectId={projectId}
-                  projectName={projectName}          // project?.title ?? project?.name
-                  onClose={handleCloseDetail}        // closes detail + config together
+                  projectName={projectName}
+                  onClose={handleCloseDetail}
                 />
               </Paper>
             </Grid>

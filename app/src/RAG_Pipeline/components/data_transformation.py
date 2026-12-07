@@ -16,6 +16,7 @@ from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
+from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -48,10 +49,11 @@ class DataTransformation:
             or "sentence-transformers/all-MiniLM-L6-v2"
         )
         self.embedding_model = HuggingFaceEmbeddings(model_name=resolved_model)
+        # self.embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
 
         # resolved_llm_model = (
         #     llm_model
-        #     or os.getenv("LLM_MODEL_NAME")
+        #     or os.getenv("LLM_MODEL_NAME")S
         #     or "deepseek-v3.1:681b-cloud"
         # )
         # self.llm_model = resolved_llm_model

@@ -1,7 +1,8 @@
 import hashlib
 from pathlib import Path
 
-from fastapi import APIRouter, File, Form, UploadFile, HTTPException, Depends
+from fastapi import APIRouter, File, Form, UploadFile, HTTPException, Depends, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.models.pydantic_models import IngestResponse, QueryRequest, QueryResponse, DocumentCreate
@@ -110,6 +111,39 @@ async def query_document(payload: QueryRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=str(exc))
 
     return QueryResponse(**result)
+
+
+# ---- NEW streaming version ----
+@router.post("/query/stream", status_code=200)
+async def query_document_stream(payload: QueryRequest, request: Request, db: Session = Depends(get_db)):
+    """
+    Same as ``/query`` but streams the answer via Server-Sent Events (SSE).
+
+    Event protocol:
+      - ``event: sources``  → JSON array of retrieved chunk summaries
+      - ``event: token``    → a text delta (JSON-escaped)
+      - ``event: error``    → JSON ``{"error": "..."}``
+      - ``event: done``     → terminal marker
+    """
+    async def event_generator():
+        async for frame in service.answer_stream(
+            db, agent_id=payload.agent_id, query=payload.query, k=payload.k
+        ):
+            # client disconnected? stop streaming immediately
+            if await request.is_disconnected():
+                logging.info("Client disconnected from /query/stream")
+                return
+            yield frame
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",   # required behind nginx
+            "Connection": "keep-alive",
+        },
+    )
 
 
 

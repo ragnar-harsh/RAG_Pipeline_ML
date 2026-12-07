@@ -3,9 +3,13 @@ import React, { useState } from 'react';
 import { Box, Drawer, IconButton, useMediaQuery, useTheme } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import Sidebar from './ChatSidebar';
+import ChatWindowStream from './ChatWindowStream';
 import ChatWindow from './ChatWindow';
 import ConfigPanel from '../AgentPage/ConfigPanel';
 import { useParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+
+
 
 const DRAWER_WIDTH = 280;
 const CONFIG_WIDTH = 320;
@@ -16,11 +20,14 @@ const ChatLayout = () => {
   const { projectId, agentId } = useParams();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isTablet = useMediaQuery(theme.breakpoints.down('lg'));
-  
+
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [configOpen, setConfigOpen] = useState(!isTablet);
   const [selectedAgent, setSelectedAgent] = useState('general');
   const [selectedChat, setSelectedChat] = useState(null);
+
+  const [searchParams] = useSearchParams();
+  const isStream = searchParams.get('stream') !== 'false';
 
   return (
     <Box sx={{ display: 'flex', height: '100vh', overflow: 'hidden', position: 'relative' }}>
@@ -85,15 +92,28 @@ const ChatLayout = () => {
 
       {/* Main Chat Area */}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', zIndex: 1 }}>
-        <ChatWindow
-          selectedAgent={selectedAgent}
-          selectedChat={selectedChat}
-          onToggleConfig={() => setConfigOpen(!configOpen)}
-          onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          isMobile={isMobile}
-          projectId={projectId}
-          agentId={agentId}
-        />
+        {isStream ?
+
+          <ChatWindowStream
+            selectedAgent={selectedAgent}
+            selectedChat={selectedChat}
+            onToggleConfig={() => setConfigOpen(!configOpen)}
+            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            isMobile={isMobile}
+            projectId={projectId}
+            agentId={agentId}
+          /> 
+          :
+          <ChatWindow
+            selectedAgent={selectedAgent}
+            selectedChat={selectedChat}
+            onToggleConfig={() => setConfigOpen(!configOpen)}
+            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+            isMobile={isMobile}
+            projectId={projectId}
+            agentId={agentId}
+          />
+        }
       </Box>
 
       {/* Config Panel */}
