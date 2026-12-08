@@ -5,16 +5,18 @@ from fastapi import APIRouter, File, Form, UploadFile, HTTPException, Depends, R
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.models.pydantic_models import IngestResponse, QueryRequest, QueryResponse, DocumentCreate
-from app.services.ingestion_service import IngestionService
+from app.models.pydantic_models import IngestResponse, QueryRequest, QueryResponse, DocumentCreate, QueryRequestHybrid
+from app.services.rag_service import RAGService
 from app.services.document_service import DocumentService
+from app.services.agent_service import AgentService
 from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
 from app.core.database import get_db
 
 
 router = APIRouter(prefix="/RAG", tags=["RAG Pipeline API"])
-service = IngestionService()
+service = RAGService()
+agent_service = AgentService()
 document_service = DocumentService()
 
 
@@ -80,17 +82,38 @@ async def ingest_document(
 
 
 @router.post("/retrieve", response_model=QueryResponse, status_code=200)
-async def retrieve_chunks(payload: QueryRequest):
+async def retrieve_chunks(payload: QueryRequest, db: Session = Depends(get_db)):
     """Return the top-k chunks (no LLM generation)."""
     try:
+        collection_id = agent_service.get_collection_id(db, payload.agent_id)
         docs = service.retrieve(
-            file_id=payload.file_id, query=payload.query, k=payload.k
+            file_id=collection_id, query=payload.query, k=payload.k
         )
     except CustomException as exc:
         raise HTTPException(status_code=404, detail=str(exc))
 
     return QueryResponse(
-        file_id=payload.file_id,
+        file_id=collection_id,
+        query=payload.query,
+        answer=None,
+        sources=[service._doc_to_summary(d) for d in docs],
+    )
+
+
+@router.post("/retrieve-hybrid", response_model=QueryResponse, status_code=200)
+async def retrieve_chunks(payload: QueryRequestHybrid, db: Session = Depends(get_db)):
+    """Return the top-k chunks (no LLM generation)."""
+    try:
+        collection_id = agent_service.get_collection_id(db, payload.agent_id)
+        docs = service.retrieve_hybrid(
+            file_id=collection_id, query=payload.query, k=payload.k,
+            keyword_filters=payload.keyword_filter, candidate_k=payload.candidate_k
+        )
+    except CustomException as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+    return QueryResponse(
+        file_id=collection_id,
         query=payload.query,
         answer=None,
         sources=[service._doc_to_summary(d) for d in docs],
@@ -101,35 +124,59 @@ async def retrieve_chunks(payload: QueryRequest):
 async def query_document(payload: QueryRequest, db: Session = Depends(get_db)):
     """Full RAG: retrieve + generate a multimodal answer."""
     try:
-        result = service.answer(
-            db,
-            agent_id=payload.agent_id,
-            query=payload.query, 
-            k=payload.k
-        )
+        if payload.advanced_retrieval:
+            result = service.answer_hybrid_search(
+                db,
+                agent_id=payload.agent_id,
+                query=payload.query, 
+                k=payload.k
+            )
+        else:
+            result = service.answer(
+                db,
+                agent_id=payload.agent_id,
+                query=payload.query, 
+                k=payload.k
+            )
     except CustomException as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 
     return QueryResponse(**result)
 
 
+
+
+
+
+
 # ---- NEW streaming version ----
 @router.post("/query/stream", status_code=200)
-async def query_document_stream(payload: QueryRequest, request: Request, db: Session = Depends(get_db)):
+async def query_document_stream(
+    payload: QueryRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
     """
     Same as ``/query`` but streams the answer via Server-Sent Events (SSE).
 
     Event protocol:
-      - ``event: sources``  → JSON array of retrieved chunk summaries
-      - ``event: token``    → a text delta (JSON-escaped)
-      - ``event: error``    → JSON ``{"error": "..."}``
-      - ``event: done``     → terminal marker
+    - ``event: sources``  → JSON array of retrieved chunk summaries
+    - ``event: token``    → a text delta (JSON-escaped)
+    - ``event: error``    → JSON ``{"error": "..."}``
+    - ``event: done``     → terminal marker
     """
-    async def event_generator():
-        async for frame in service.answer_stream(
+    stream = (
+        service.answer_stream_hybrid_search(
             db, agent_id=payload.agent_id, query=payload.query, k=payload.k
-        ):
-            # client disconnected? stop streaming immediately
+        )
+        if payload.advanced_retrieval
+        else service.answer_stream(
+            db, agent_id=payload.agent_id, query=payload.query, k=payload.k
+        )
+    )
+
+    async def event_generator():
+        async for frame in stream:
             if await request.is_disconnected():
                 logging.info("Client disconnected from /query/stream")
                 return
@@ -140,11 +187,10 @@ async def query_document_stream(payload: QueryRequest, request: Request, db: Ses
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
-            "X-Accel-Buffering": "no",   # required behind nginx
+            "X-Accel-Buffering": "no",  # required behind nginx
             "Connection": "keep-alive",
         },
     )
-
 
 
 

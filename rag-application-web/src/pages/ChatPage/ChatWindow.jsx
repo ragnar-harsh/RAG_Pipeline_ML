@@ -9,7 +9,14 @@ import {
   Avatar,
   Chip,
   CircularProgress,
+  Popover,
+  Slider,
+  Switch,
+  Stack,
+  FormControlLabel,
+  Divider,
 } from '@mui/material';
+import TuneIcon from '@mui/icons-material/Tune';
 import {
   Send as SendIcon,
   SmartToy as BotIcon,
@@ -18,6 +25,7 @@ import {
   Settings as SettingsIcon,
   Menu as MenuIcon,
 } from '@mui/icons-material';
+
 import { DocumentService } from '../../services/DocumentService';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -35,6 +43,9 @@ const ChatWindow = ({
   projectId,
   agentId,
 }) => {
+
+
+
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -49,6 +60,14 @@ const ChatWindow = ({
   const [error, setError] = useState(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  // ... inside your component:
+  const [configAnchorEl, setConfigAnchorEl] = useState(null);
+  const [advancedRag, setAdvancedRag] = useState(false);
+  const [kValue, setKValue] = useState(5);
+
+  const handleConfigOpen = (e) => setConfigAnchorEl(e.currentTarget);
+  const handleConfigClose = () => setConfigAnchorEl(null);
+  const configOpen = Boolean(configAnchorEl);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -110,7 +129,8 @@ const ChatWindow = ({
       const payload = {
         agent_id: resolvedAgentId,
         query: query,
-        k: 3,
+        k: kValue,
+        advanced_retrieval: advancedRag
       };
 
       let data;
@@ -158,99 +178,8 @@ const ChatWindow = ({
     }
   };
 
-  // const handleSend = async () => {
-  //   if (!input.trim() || isLoading) return;
 
-  //   const query = input.trim();
-  //   const userMessage = {
-  //     id: Date.now(),
-  //     role: 'user',
-  //     content: query,
-  //     timestamp: new Date(),
-  //   };
 
-  //   setMessages((prev) => [...prev, userMessage]);
-  //   setInput('');
-  //   setIsLoading(true);
-  //   setError(null);
-
-  //   try {
-  //     // ---- RAG backend call ----
-  //     // Resolve the numeric agent id. `agentId` prop may already be a number;
-  //     // otherwise fall back to `selectedAgent`. Adjust the map as needed.
-  //     const resolvedAgentId =
-  //       typeof agentId === 'number'
-  //         ? agentId
-  //         : Number(agentId) || AGENT_ID_MAP[selectedAgent] || 1;
-
-  //     payload = {
-  //       "agent_id": resolvedAgentId,
-  //       "query": query,
-  //       "k": 3
-  //     }
-
-  //     const response = await DocumentService.generateAnswer(payload);
-
-  //     // const response = await fetch('/api/v1/RAG/query', {
-  //     //   method: 'POST',
-  //     //   headers: {
-  //     //     'Content-Type': 'application/json',
-  //     //     // If your service layer injects auth, you can drop this line.
-  //     //     // ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
-  //     //   },
-  //     //   body: JSON.stringify({
-  //     //     agent_id: resolvedAgentId,
-  //     //     query,
-  //     //     k: 3,
-  //     //     // project_id: projectId, // uncomment if your API expects it
-  //     //   }),
-  //     // });
-
-  //     if (!response.ok) {
-  //       throw new Error(`Request failed (${response.status} ${response.statusText})`);
-  //     }
-
-  //     const data = await response.json();
-
-  //     // Backend response shape:
-  //     // { file_id, query, answer, sources: [{ content, metadata }, ...] }
-  //     const assistantMessage = {
-  //       id: Date.now() + 1,
-  //       role: 'assistant',
-  //       content: data.answer || 'No answer returned.',
-  //       timestamp: new Date(),
-  //       // Use the source metadata/content to build chips.
-  //       sources: Array.isArray(data.sources)
-  //         ? data.sources.map(
-  //             (s, idx) =>
-  //               s?.metadata?.filename ||
-  //               s?.metadata?.source ||
-  //               s?.metadata?.title ||
-  //               `source ${idx + 1}`
-  //           )
-  //         : [],
-  //       rawSources: data.sources || [],
-  //       fileId: data.file_id,
-  //     };
-
-  //     setMessages((prev) => [...prev, assistantMessage]);
-  //   } catch (err) {
-  //     console.error('RAG query failed:', err);
-  //     setError(err.message || 'Something went wrong. Please try again.');
-  //     setMessages((prev) => [
-  //       ...prev,
-  //       {
-  //         id: Date.now() + 1,
-  //         role: 'assistant',
-  //         content: `⚠️ Sorry, I couldn't reach the knowledge base. ${err.message || ''}`.trim(),
-  //         timestamp: new Date(),
-  //         isError: true,
-  //       },
-  //     ]);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -269,7 +198,7 @@ const ChatWindow = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
       {/* Header */}
-      <Paper
+      {/* <Paper
         elevation={0}
         sx={{
           p: 2,
@@ -303,6 +232,166 @@ const ChatWindow = ({
             </Typography>
           </Box>
         </Box>
+        <IconButton onClick={onToggleConfig} sx={{ display: { lg: 'none' } }}>
+          <SettingsIcon />
+        </IconButton>
+      </Paper> */}
+
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          background: 'rgba(20, 20, 30, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderBottom: '1px solid rgba(0, 229, 255, 0.2)',
+        }}
+      >
+        <IconButton onClick={onToggleSidebar} sx={{ display: { md: 'none' } }}>
+          <MenuIcon />
+        </IconButton>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+          <Avatar
+            sx={{
+              width: 32,
+              height: 32,
+              background: 'linear-gradient(45deg, #00e5ff, #ff00e5)',
+            }}
+          >
+            <BotIcon fontSize="small" />
+          </Avatar>
+          <Box>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {selectedChat ? selectedChat.title : 'New Conversation'}
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
+              {agentNames[selectedAgent] || selectedAgent}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Config (RAG) button */}
+        <IconButton
+          onClick={handleConfigOpen}
+          aria-label="RAG settings"
+          sx={{
+            color: configOpen ? '#00e5ff' : 'inherit',
+            border: '1px solid',
+            borderColor: configOpen ? 'rgba(0,229,255,0.5)' : 'transparent',
+            borderRadius: 2,
+          }}
+        >
+          <TuneIcon fontSize="small" />
+        </IconButton>
+
+        <Popover
+          open={configOpen}
+          anchorEl={configAnchorEl}
+          onClose={handleConfigClose}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{
+            paper: {
+              sx: {
+                mt: 1,
+                p: 2,
+                minWidth: 260,
+                background: 'rgba(20, 20, 30, 0.95)',
+                backdropFilter: 'blur(20px)',
+                border: '1px solid rgba(0, 229, 255, 0.25)',
+                borderRadius: 2,
+                color: 'white',
+              },
+            },
+          }}
+        >
+          <Typography
+            variant="overline"
+            sx={{ color: 'rgba(0,229,255,0.8)', letterSpacing: 1.2 }}
+          >
+            Retrieval Settings
+          </Typography>
+
+          <Stack spacing={1.5} sx={{ mt: 1 }}>
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  checked={advancedRag}
+                  onChange={(e) => setAdvancedRag(e.target.checked)}
+                  sx={{
+                    '& .MuiSwitch-switchBase.Mui-checked': { color: '#00e5ff' },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      backgroundColor: '#00e5ff',
+                    },
+                  }}
+                />
+              }
+              label={
+                <Typography variant="body2" sx={{ fontSize: 13 }}>
+                  Advanced RAG
+                </Typography>
+              }
+              sx={{ mx: 0 }}
+            />
+
+            <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
+
+            <Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  mb: 0.5,
+                }}
+              >
+                <Typography variant="body2" sx={{ fontSize: 13 }}>
+                  Top-K Results
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    px: 1,
+                    py: 0.25,
+                    borderRadius: 1,
+                    background: 'rgba(0,229,255,0.15)',
+                    color: '#00e5ff',
+                    fontWeight: 600,
+                    minWidth: 24,
+                    textAlign: 'center',
+                  }}
+                >
+                  {kValue}
+                </Typography>
+              </Box>
+              <Slider
+                size="small"
+                value={kValue}
+                onChange={(_, v) => setKValue(v)}
+                min={1}
+                max={20}
+                step={1}
+                marks={[
+                  { value: 1, label: '1' },
+                  { value: 10, label: '10' },
+                  { value: 20, label: '20' },
+                ]}
+                sx={{
+                  color: '#00e5ff',
+                  '& .MuiSlider-markLabel': {
+                    fontSize: 10,
+                    color: 'rgba(255,255,255,0.5)',
+                  },
+                }}
+              />
+            </Box>
+          </Stack>
+        </Popover>
+
         <IconButton onClick={onToggleConfig} sx={{ display: { lg: 'none' } }}>
           <SettingsIcon />
         </IconButton>

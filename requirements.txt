@@ -1,5 +1,6 @@
 pandas
 scikit-learn
+rank_bm25
 
 unstructured[all-docs]
 langchain_chroma 

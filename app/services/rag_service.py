@@ -12,8 +12,10 @@ from fastapi import UploadFile
 from sqlalchemy.orm import Session
 
 from langchain_core.messages import HumanMessage
-from langchain_ollama import ChatOllama
+# from langchain_ollama import ChatOllama
 from langchain_groq import ChatGroq
+from langchain_core.documents import Document
+from rank_bm25 import BM25Okapi
 
 from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
@@ -34,9 +36,11 @@ VECTOR_STORE_ROOT.mkdir(exist_ok=True)
 
 os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
+RRF_K = os.getenv("RRF_K")
 
 
-class IngestionService:
+
+class RAGService:
     """Orchestrates the RAG ingestion + transformation pipeline."""
 
     def __init__(self) -> None:
@@ -49,9 +53,16 @@ class IngestionService:
         )
 
 
-
     def _get_llm_model(self):
         return self.llm_model
+
+
+
+
+
+
+
+
 
     # ------------------------------------------------------------------ #
     # Public API
@@ -146,12 +157,14 @@ class IngestionService:
         file_id: str,
         query: str,
         k: int = 3,
+
     ) -> List[Any]:
         """
         Load the persisted vector store for ``file_id`` and return the
         top-``k`` ``Document`` objects (kept as Document, NOT dicts,
         because generate_answer needs ``doc.metadata['original_content']``).
         """
+
         persist_dir = "Database" / VECTOR_STORE_ROOT / file_id
         # print(Path(persist_dir))
         if not persist_dir.is_dir():
@@ -171,13 +184,146 @@ class IngestionService:
             logging.error("Retrieval failed for %s: %s", file_id, exc)
             raise CustomException(exc, sys)
 
+
+
+
+    
+    def _tokenize(self, text: str) -> List[str]:
+        """Simple whitespace + lowercase tokenizer for BM25."""
+        return [t for t in text.lower().split() if t]
+
+
+    def _rrf_fuse(
+        self,
+        ranked_lists: List[List[Document]],
+        k: int = RRF_K,
+    ) -> List[Document]:
+        """
+        Reciprocal Rank Fusion across multiple ranked lists of Documents.
+        Each doc is keyed by (page_content, source metadata) to dedupe.
+        """
+        scores: dict[tuple, float] = {}
+        doc_map: dict[tuple, Document] = {}
+
+        for ranked in ranked_lists:
+            for rank, doc in enumerate(ranked, start=1):
+                key = (doc.page_content, str(doc.metadata.get("source", "")))
+                k_int = int(k)
+                print(type(k_int), type(k))
+                scores[key] = scores.get(key, 0.0) + 1.0 / (k_int + rank)
+                doc_map.setdefault(key, doc)
+
+        ordered_keys = sorted(scores, key=lambda x: scores[x], reverse=True)
+        return [doc_map[key] for key in ordered_keys]
+
+
+    
+    def retrieve_hybrid(
+        self,
+        file_id: str,
+        query: str,
+        k: int = 3,
+        keyword_filters: List[str] | None = None,
+        candidate_k: int = 10,
+    ) -> List[Any]:
+        """
+        Hybrid retrieval: vector similarity + BM25 keyword retrieval,
+        fused with Reciprocal Rank Fusion (RRF).
+
+        Args:
+            file_id:         ID of the persisted vector store.
+            query:           User query string.
+            k:               Final number of docs to return.
+            keyword_filters: Optional list of must-match keywords. If provided,
+                            BM25 corpus is pre-filtered to docs whose content
+                            contains AT LEAST ONE of these keywords.
+            candidate_k:     How many candidates to pull from each retriever
+                            before fusion.
+
+        Returns:
+            Top-`k` Document objects after RRF fusion.
+        """
+        
+        persist_dir = "Database" / VECTOR_STORE_ROOT / file_id
+        if not persist_dir.is_dir():
+            raise CustomException(
+                FileNotFoundError(f"No vector store found for Collection_id={file_id}"),
+                sys,
+            )
+
+        try:
+            db = self.data_transformer.load_vector_store(
+                persist_directory=str(persist_dir)
+            )
+
+            # ---------- 1. Semantic retrieval ----------
+            vector_retriever = db.as_retriever(
+                search_kwargs={"k": candidate_k}
+            )
+            vector_docs: List[Document] = vector_retriever.invoke(query)
+
+            # ---------- 2. Keyword (BM25) retrieval ----------
+            # Pull a larger pool of docs from the store to form the BM25 corpus.
+            # `db.get()` is cheap for Chroma/FAISS and returns all stored docs.
+            all_docs = db.get(include=["documents", "metadatas"])
+            raw_docs = all_docs.get("documents", []) or []
+            raw_metas = all_docs.get("metadatas", []) or []
+
+            corpus_docs: List[Document] = [
+                Document(page_content=txt, metadata=meta or {})
+                for txt, meta in zip(raw_docs, raw_metas)
+            ]
+
+            # Apply keyword filtering on the corpus, if requested.
+            if keyword_filters:
+                lowered = [kw.lower() for kw in keyword_filters]
+                corpus_docs = [
+                    d
+                    for d in corpus_docs
+                    if any(kw in d.page_content.lower() for kw in lowered)
+                ]
+
+            keyword_docs: List[Document] = []
+            if corpus_docs:
+                tokenized_corpus = [self._tokenize(d.page_content) for d in corpus_docs]
+                bm25 = BM25Okapi(tokenized_corpus)
+                bm25_scores = bm25.get_scores(self._tokenize(query))
+
+                ranked = sorted(
+                    zip(corpus_docs, bm25_scores),
+                    key=lambda x: x[1],
+                    reverse=True,
+                )
+                # Drop zero-score matches — they are irrelevant.
+                keyword_docs = [d for d, s in ranked[:candidate_k] if s > 0]
+
+            # ---------- 3. RRF fusion ----------
+            if not keyword_docs:
+                # No keyword signal → fall back to pure semantic results.
+                return vector_docs[:k]
+
+            fused = self._rrf_fuse([vector_docs, keyword_docs])
+            return fused[:k]
+
+        except Exception as exc:
+            logging.error("Hybrid retrieval failed for %s: %s", file_id, exc)
+            raise CustomException(exc, sys)
+
+
+
+
+
+
+
+
+
     # ================================================================== #
     # GENERATION — uses your existing multimodal generate_answer
     # ================================================================== #
     def answer(
         self,
         db: Session,
-        agent_id: str,
+        agent_id: int,
         query: str,
         k: int = 3,
     ) -> Dict[str, Any]:
@@ -202,6 +348,40 @@ class IngestionService:
         except Exception as exc:
             logging.error("Answer generation failed for %s: %s", file_id, exc)
             raise CustomException(exc, sys)
+
+        
+    def answer_hybrid_search(
+        self,
+        db: Session,
+        agent_id: int,
+        query: str,
+        k: int = 3,
+        keyword_filter: List[str] | None = None,
+        candidate_k: int = 10
+    ) -> Dict[str, Any]:
+        """
+        Full RAG: retrieve the top-k Documents and generate a multimodal
+        answer using text + tables + images extracted from each chunk.
+        """
+        try:
+            agent_service = AgentService()
+            file_id = agent_service.get_collection_id(db, agent_id)
+            
+            rt_chunks = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
+            answer_text = self.generate_answer(rt_chunks, query)
+            return {
+                "file_id": file_id,
+                "query": query,
+                "answer": answer_text,
+                "sources": [self._doc_to_summary(doc) for doc in rt_chunks],
+            }
+        except CustomException:
+            raise
+        except Exception as exc:
+            logging.error("Answer generation failed for %s: %s", file_id, exc)
+            raise CustomException(exc, sys)
+
+
 
     # ------------------------------------------------------------------ #
     # Your multimodal prompt + generation (moved verbatim, with fixes)
@@ -275,10 +455,15 @@ class IngestionService:
 
 
 
+
+
+
+
+
     async def answer_stream(
         self,
         db: Session,
-        agent_id: str,
+        agent_id: int,
         query: str,
         k: int = 3,
     ) -> AsyncGenerator[str, None]:
@@ -294,6 +479,48 @@ class IngestionService:
             file_id = agent_service.get_collection_id(db, agent_id)
             
             rt_chunks = self.retrieve(file_id=file_id, query=query, k=k)
+        except CustomException as exc:
+            yield f"event: error\ndata: {_json.dumps({'error': str(exc)})}\n\n"
+            return
+
+        # 2. Emit a metadata frame with sources BEFORE the answer
+        sources = [self._doc_to_summary(doc) for doc in rt_chunks]
+        yield f"event: sources\ndata: {_json.dumps(sources)}\n\n"
+
+        # 3. Stream generation tokens
+        for delta in self.generate_answer_stream(rt_chunks, query):
+            # SSE requires escaping newlines within data frames
+            safe = delta.replace("\n", "\\n")
+            yield f"event: token\ndata: {_json.dumps(safe)}\n\n"
+
+        # 4. Terminator
+        yield "event: done\ndata: {}\n\n"
+
+
+
+    async def answer_stream_hybrid_search(
+        self,
+        db: Session,
+        agent_id: int,
+        query: str,
+        k: int = 3,
+        keyword_filter: List[str] | None = None,
+        candidate_k: int = 10,
+    ) -> AsyncGenerator[str, None]:
+        """
+        Full RAG (retrieve → stream generation).
+        Yields SSE-formatted ``data: ...\\n\\n`` frames.
+        """
+        import json as _json
+
+        # 1. Retrieval (unchanged — fast, non-streaming)
+        try:
+            agent_service = AgentService()
+            file_id = agent_service.get_collection_id(db, agent_id)
+            
+            # rt_chunks = self.retrieve(file_id=file_id, query=query, k=k)
+            rt_chunks = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
+
         except CustomException as exc:
             yield f"event: error\ndata: {_json.dumps({'error': str(exc)})}\n\n"
             return
@@ -379,6 +606,19 @@ class IngestionService:
             logging.error("Streaming generation failed: %s", exc)
             yield "\n[error: generation failed]"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
     # ================================================================== #
     # HELPERS
     # ================================================================== #
@@ -443,66 +683,3 @@ class IngestionService:
                 logging.info("Removed temporary file: %s", path)
             except OSError as exc:
                 logging.warning("Could not remove temp file %s: %s", path, exc)
-
-    # ------------------------------------------------------------------ #
-    # Helpers
-    # ------------------------------------------------------------------ #
-    # @staticmethod
-    # def _generate_file_id() -> str:
-    #     return f"doc_{uuid.uuid4().hex}"
-
-    # @staticmethod
-    # async def _persist_upload(file: UploadFile, file_id: str) -> Path:
-    #     """Save the uploaded file to a unique temp path."""
-    #     suffix = Path(file.filename or "").suffix or ".pdf"
-    #     target = TEMP_UPLOAD_DIR / f"{file_id}{suffix}"
-    #     with target.open("wb") as buffer:
-    #         shutil.copyfileobj(file.file, buffer)
-    #     return target
-
-    # @staticmethod
-    # def _serialise_element(el: Any) -> Dict[str, Any]:
-    #     """
-    #     Convert an ``unstructured`` element into a JSON-safe dict.
-
-    #     Preferred path: use the SDK's own ``to_dict`` / ``as_dict``.
-    #     Fallback: manually extract ``id``, ``type``, ``text``, ``metadata``.
-    #     """
-    #     if hasattr(el, "to_dict") and callable(el.to_dict):
-    #         return el.to_dict()
-    #     if hasattr(el, "as_dict") and callable(el.as_dict):
-    #         return el.as_dict()
-
-    #     return {
-    #         "element_id": getattr(el, "id", None),
-    #         "type": type(el).__name__,
-    #         "text": getattr(el, "text", None),
-    #         "metadata": dict(getattr(el, "metadata", {}) or {}),
-    #     }
-
-    # @classmethod
-    # def _tail_elements(
-    #     cls, elements: List[Any], count: int = 5
-    # ) -> List[Dict[str, Any]]:
-    #     """Return the last ``count`` elements as JSON-safe dicts."""
-    #     if not elements:
-    #         return []
-    #     start = max(len(elements) - count, 0)
-    #     return [cls._serialise_element(el) for el in elements[start:]]
-
-    # @staticmethod
-    # def _normalise_metadata(uni_type, t_count):
-    #     if isinstance(t_count, Counter):
-    #         t_count = dict(t_count)
-    #     if isinstance(uni_type, set):
-    #         uni_type = list(uni_type)
-    #     return uni_type, t_count
-
-    # @staticmethod
-    # def _cleanup(path: Optional[Path]) -> None:
-    #     if path and path.exists():
-    #         try:
-    #             path.unlink()
-    #             logging.info("Removed temporary file: %s", path)
-    #         except OSError as exc:
-    #             logging.warning("Could not remove temp file %s: %s", path, exc)

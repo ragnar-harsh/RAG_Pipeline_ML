@@ -10,13 +10,13 @@ from app.src.RAG_Pipeline.exception import CustomException
 from app.src.RAG_Pipeline.logger import logging
 
 from unstructured.chunking.title import chunk_by_title
-from langchain_ollama import ChatOllama
+# from langchain_ollama import ChatOllama
 from langchain.messages import HumanMessage
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 from langchain_groq import ChatGroq
-from sentence_transformers import SentenceTransformer
+# from sentence_transformers import SentenceTransformer
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -84,11 +84,17 @@ class DataTransformation:
         try:
             logging.info(f'Creating Intelligent chunks using title based strategy || {len(elements)} Elements || {max_chars} || {new_chunk_start_after} || {merge_chunks_under_chars}')
 
+            # chunks = chunk_by_title(
+            #     elements, # The Parsed PDF elements from previous step
+            #     max_characters=max_chars, # Hard Limit - Never exceeds 3000 character per chunk
+            #     new_after_n_chars=new_chunk_start_after, # Try to start new Chunk after N chars (2400)
+            #     combine_text_under_n_chars=merge_chunks_under_chars # Merge tiny chunks under 500 chars
+            # )
             chunks = chunk_by_title(
                 elements, # The Parsed PDF elements from previous step
-                max_characters=max_chars, # Hard Limit - Never exceeds 3000 character per chunk
-                new_after_n_chars=new_chunk_start_after, # Try to start new Chunk after N chars (2400)
-                combine_text_under_n_chars=merge_chunks_under_chars # Merge tiny chunks under 500 chars
+                max_characters=self.max_chars or max_chars, # Hard Limit - Never exceeds 3000 character per chunk
+                new_after_n_chars=self.new_chunks_after or new_chunk_start_after, # Try to start new Chunk after N chars (2400)
+                combine_text_under_n_chars=self.merge_chunks_under or merge_chunks_under_chars # Merge tiny chunks under 500 chars
             )
 
             logging.info(f"=== Created: {len(chunks)} Chunks ===")

@@ -317,7 +317,17 @@ class IngestResponse(BaseModel):
 class QueryRequest(BaseModel):
     agent_id: int
     query: str
+    k: int = 3,
+    advanced_retrieval: bool = False,
+
+
+
+class QueryRequestHybrid(BaseModel):
+    agent_id: int
+    query: str
     k: int = 3
+    keyword_filter: List[str] | None = None,
+    candidate_k: int = 10
 
 
 class RetrievedChunk(BaseModel):

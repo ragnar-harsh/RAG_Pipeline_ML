@@ -12,6 +12,19 @@ import {
 } from '@mui/icons-material';
 import { DocumentService } from '../../services/DocumentService';
 import ReactMarkdown from 'react-markdown';
+
+
+
+import {
+  Popover,
+  Slider,
+  Switch,
+  Stack,
+  FormControlLabel,
+} from '@mui/material';
+import TuneIcon from '@mui/icons-material/Tune';
+
+
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { consumeSSE } from '../../components/utils/sse';
@@ -54,6 +67,19 @@ const ChatWindowStream = ({
   const inputRef = useRef(null);
   const abortRef = useRef(null);
 
+
+
+
+  // ... inside your component:
+  const [configAnchorEl, setConfigAnchorEl] = useState(null);
+  const [advancedRag, setAdvancedRag] = useState(false);
+  const [kValue, setKValue] = useState(5);
+
+  const handleConfigOpen = (e) => setConfigAnchorEl(e.currentTarget);
+  const handleConfigClose = () => setConfigAnchorEl(null);
+  const configOpen = Boolean(configAnchorEl);
+
+
   const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   useEffect(() => { scrollToBottom(); }, [messages]);
 
@@ -85,7 +111,7 @@ const ChatWindowStream = ({
       const resolvedAgentId =
         typeof agentId === 'number' ? agentId : Number(agentId) || AGENT_ID_MAP?.[selectedAgent] || 1;
 
-      const payload = { agent_id: resolvedAgentId, query, k: 3 };
+      const payload = { agent_id: resolvedAgentId, query, k: kValue, advanced_retrieval: advancedRag };
       const response = await DocumentService.generateAnswerStream(payload, { signal: abortController.signal });
 
       let accumulated = '';
@@ -123,7 +149,7 @@ const ChatWindowStream = ({
             }
             case 'error': {
               let message = 'Streaming error';
-              try { message = JSON.parse(data).error ?? message; } catch {}
+              try { message = JSON.parse(data).error ?? message; } catch { }
               throw new Error(message);
             }
             default: break;
@@ -224,7 +250,7 @@ const ChatWindowStream = ({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
       {/* Header */}
-      <Paper elevation={0} sx={{
+      {/* <Paper elevation={0} sx={{
         p: 2, display: 'flex', alignItems: 'center', gap: 2,
         background: 'rgba(20, 20, 30, 0.8)', backdropFilter: 'blur(20px)',
         borderBottom: '1px solid rgba(0, 229, 255, 0.2)',
@@ -244,6 +270,165 @@ const ChatWindowStream = ({
           </Box>
         </Box>
         <IconButton onClick={onToggleConfig} sx={{ display: { lg: 'none' } }}><SettingsIcon /></IconButton>
+      </Paper> */}
+      <Paper
+        elevation={0}
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          background: 'rgba(20, 20, 30, 0.8)',
+          backdropFilter: 'blur(20px)',
+          borderBottom: '1px solid rgba(0, 229, 255, 0.2)',
+        }}
+      >
+        <IconButton onClick={onToggleSidebar} sx={{ display: { md: 'none' } }}>
+          <MenuIcon />
+        </IconButton>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
+          <Avatar
+            sx={{
+              width: 32,
+              height: 32,
+              background: 'linear-gradient(45deg, #00e5ff, #ff00e5)',
+            }}
+          >
+            <BotIcon fontSize="small" />
+          </Avatar>
+          <Box>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              {selectedChat ? selectedChat.title : 'New Conversation'}
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
+              {agentNames[selectedAgent] || selectedAgent}
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Config (RAG) button */}
+        <IconButton
+          onClick={handleConfigOpen}
+          aria-label="RAG settings"
+          sx={{
+            color: configOpen ? '#00e5ff' : 'inherit',
+            border: '1px solid',
+            borderColor: configOpen ? 'rgba(0,229,255,0.5)' : 'transparent',
+            borderRadius: 2,
+          }}
+        >
+          <TuneIcon fontSize="small" />
+        </IconButton>
+
+        <Popover
+          open={configOpen}
+          anchorEl={configAnchorEl}
+          onClose={handleConfigClose}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{
+            paper: {
+              sx: {
+                mt: 1,
+                p: 2,
+                minWidth: 260,
+                background: 'rgba(20, 20, 30, 0.95)',
+                backdropFilter: 'blur(20px)',
+                border: '1px solid rgba(0, 229, 255, 0.25)',
+                borderRadius: 2,
+                color: 'white',
+              },
+            },
+          }}
+        >
+          <Typography
+            variant="overline"
+            sx={{ color: 'rgba(0,229,255,0.8)', letterSpacing: 1.2 }}
+          >
+            Retrieval Settings
+          </Typography>
+
+          <Stack spacing={1.5} sx={{ mt: 1 }}>
+            <FormControlLabel
+              control={
+                <Switch
+                  size="small"
+                  checked={advancedRag}
+                  onChange={(e) => setAdvancedRag(e.target.checked)}
+                  sx={{
+                    '& .MuiSwitch-switchBase.Mui-checked': { color: '#00e5ff' },
+                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                      backgroundColor: '#00e5ff',
+                    },
+                  }}
+                />
+              }
+              label={
+                <Typography variant="body2" sx={{ fontSize: 13 }}>
+                  Advanced RAG
+                </Typography>
+              }
+              sx={{ mx: 0 }}
+            />
+
+            <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
+
+            <Box>
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  mb: 0.5,
+                }}
+              >
+                <Typography variant="body2" sx={{ fontSize: 13 }}>
+                  Top-K Results
+                </Typography>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    px: 1,
+                    py: 0.25,
+                    borderRadius: 1,
+                    background: 'rgba(0,229,255,0.15)',
+                    color: '#00e5ff',
+                    fontWeight: 600,
+                    minWidth: 24,
+                    textAlign: 'center',
+                  }}
+                >
+                  {kValue}
+                </Typography>
+              </Box>
+              <Slider
+                size="small"
+                value={kValue}
+                onChange={(_, v) => setKValue(v)}
+                min={1}
+                max={20}
+                step={1}
+                marks={[
+                  { value: 1, label: '1' },
+                  { value: 10, label: '10' },
+                  { value: 20, label: '20' },
+                ]}
+                sx={{
+                  color: '#00e5ff',
+                  '& .MuiSlider-markLabel': {
+                    fontSize: 10,
+                    color: 'rgba(255,255,255,0.5)',
+                  },
+                }}
+              />
+            </Box>
+          </Stack>
+        </Popover>
+
+        <IconButton onClick={onToggleConfig} sx={{ display: { lg: 'none' } }}>
+          <SettingsIcon />
+        </IconButton>
       </Paper>
 
       {/* Messages */}
