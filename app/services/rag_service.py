@@ -15,6 +15,7 @@ from langchain_core.messages import HumanMessage
 # from langchain_ollama import ChatOllama
 from langchain_groq import ChatGroq
 from langchain_core.documents import Document
+from sentence_transformers import CrossEncoder
 from rank_bm25 import BM25Okapi
 
 from app.src.RAG_Pipeline.exception import CustomException
@@ -39,6 +40,14 @@ os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 RRF_K = os.getenv("RRF_K")
 
 
+# Initialize the model at the class __init__ or module level (global loading only once)
+# Recommended lightweight model: cross-encoder/ms-marco-MiniLM-L-6-v2 (fast, English)
+# For higher accuracy or multilingual needs, you can switch to BAAI/bge-reranker-v2-m3
+_RERANKER_MODEL = None
+
+
+
+
 
 class RAGService:
     """Orchestrates the RAG ingestion + transformation pipeline."""
@@ -55,6 +64,14 @@ class RAGService:
 
     def _get_llm_model(self):
         return self.llm_model
+
+
+    def _get_reranker():
+        global _RERANKER_MODEL
+        if _RERANKER_MODEL is None:
+            # Note: Using a lightweight model here to balance speed and performance
+            _RERANKER_MODEL = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+        return _RERANKER_MODEL
 
 
 
@@ -152,6 +169,8 @@ class RAGService:
     # ================================================================== #
     # RETRIEVAL
     # ================================================================== #
+
+
     def retrieve(
         self,
         file_id: str,
@@ -193,6 +212,9 @@ class RAGService:
         return [t for t in text.lower().split() if t]
 
 
+    ##############################
+    # RRF - RECIPROCAL RANK FUSION
+    ##############################
     def _rrf_fuse(
         self,
         ranked_lists: List[List[Document]],
@@ -209,12 +231,64 @@ class RAGService:
             for rank, doc in enumerate(ranked, start=1):
                 key = (doc.page_content, str(doc.metadata.get("source", "")))
                 k_int = int(k)
-                print(type(k_int), type(k))
+                # print(type(k_int), type(k))
                 scores[key] = scores.get(key, 0.0) + 1.0 / (k_int + rank)
                 doc_map.setdefault(key, doc)
 
         ordered_keys = sorted(scores, key=lambda x: scores[x], reverse=True)
         return [doc_map[key] for key in ordered_keys]
+
+
+
+    #################
+    # RERANKER
+    ################
+    def rerank_chunks(
+        self,
+        query: str,
+        chunks: List[Any],
+        top_n: int = 3,
+        batch_size: int = 8  # Recommended to use smaller batches on CPU to avoid padding overhead[citation:10]
+    ) -> List[Document]:
+        """
+        Rerank the retrieved chunks (Document objects).
+        
+        Args:
+            query: Original user query.
+            chunks: Candidate Document list returned from retrieve/retrieve_hybrid.
+            top_n: Number of results to return after reranking.
+            batch_size: Batch size for inference; using 8 on CPU usually provides better performance.
+        
+        Returns:
+            Reranked top_n Document objects.
+        """
+        if not chunks:
+            return []
+
+        try:
+            model = self._get_reranker()
+            
+            # 1. Construct "query-document" pairs
+            # Use page_content directly; if your Document has special structure, you may need to adjust
+            pairs = [[query, doc.page_content] for doc in chunks]
+            
+            # 2. Batch predict relevance scores
+            scores = model.predict(pairs, batch_size=batch_size, show_progress_bar=False)
+            
+            # 3. Sort by score in descending order
+            # Combine doc and score, then sort by score
+            scored_docs = sorted(zip(chunks, scores), key=lambda x: x[1], reverse=True)
+            
+            # 4. Truncate to top_n and return the original Document objects
+            reranked_docs = [doc for doc, _ in scored_docs[:top_n]]
+            
+            logging.info(f"Reranked {len(chunks)} chunks down to {len(reranked_docs)}.")
+            return reranked_docs
+
+        except Exception as exc:
+            logging.error(f"Reranking failed: {exc}")
+            # Degradation strategy: If reranking fails, return the first top_n from the original list
+            return chunks[:top_n]
 
 
     
@@ -367,13 +441,15 @@ class RAGService:
             agent_service = AgentService()
             file_id = agent_service.get_collection_id(db, agent_id)
             
-            rt_chunks = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
-            answer_text = self.generate_answer(rt_chunks, query)
+            candidate_docs = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
+            final_docs = self.rerank_chunks(query, candidate_docs, k)
+
+            answer_text = self.generate_answer(final_docs, query)
             return {
                 "file_id": file_id,
                 "query": query,
                 "answer": answer_text,
-                "sources": [self._doc_to_summary(doc) for doc in rt_chunks],
+                "sources": [self._doc_to_summary(doc) for doc in final_docs],
             }
         except CustomException:
             raise
@@ -519,18 +595,21 @@ class RAGService:
             file_id = agent_service.get_collection_id(db, agent_id)
             
             # rt_chunks = self.retrieve(file_id=file_id, query=query, k=k)
-            rt_chunks = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
+            candidate_docs = self.retrieve_hybrid(file_id=file_id, query=query, k=k, keyword_filters=keyword_filter, candidate_k=candidate_k)
+            
+            final_docs = self.rerank_chunks(query, candidate_docs, k)
+
 
         except CustomException as exc:
             yield f"event: error\ndata: {_json.dumps({'error': str(exc)})}\n\n"
             return
 
         # 2. Emit a metadata frame with sources BEFORE the answer
-        sources = [self._doc_to_summary(doc) for doc in rt_chunks]
+        sources = [self._doc_to_summary(doc) for doc in final_docs]
         yield f"event: sources\ndata: {_json.dumps(sources)}\n\n"
 
         # 3. Stream generation tokens
-        for delta in self.generate_answer_stream(rt_chunks, query):
+        for delta in self.generate_answer_stream(final_docs, query):
             # SSE requires escaping newlines within data frames
             safe = delta.replace("\n", "\\n")
             yield f"event: token\ndata: {_json.dumps(safe)}\n\n"
