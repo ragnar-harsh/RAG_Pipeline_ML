@@ -1,5 +1,5 @@
 // components/Sidebar.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Box,
   Typography,
@@ -35,19 +35,19 @@ const agents = [
 
 const ChatSidebar = ({ selectedAgent, setSelectedAgent, selectedChat, setSelectedChat, onClose }) => {
   const [expandedDates, setExpandedDates] = useState({
-    'Today': true,
-    'Yesterday': true,
+    Today: true,
+    Yesterday: true,
     'Previous 7 Days': false,
-    'Older': false,
+    Older: false,
   });
 
   // Mock chat history - in real app, this would come from backend
   const chatHistory = {
-    'Today': [
+    Today: [
       { id: '1', title: 'Project requirements discussion', agent: 'general', time: '2:30 PM' },
       { id: '2', title: 'API integration questions', agent: 'code', time: '11:45 AM' },
     ],
-    'Yesterday': [
+    Yesterday: [
       { id: '3', title: 'Document analysis help', agent: 'research', time: '4:20 PM' },
       { id: '4', title: 'Contract review', agent: 'legal', time: '10:15 AM' },
     ],
@@ -55,13 +55,13 @@ const ChatSidebar = ({ selectedAgent, setSelectedAgent, selectedChat, setSelecte
       { id: '5', title: 'Database schema design', agent: 'code', time: 'Mon' },
       { id: '6', title: 'Market research summary', agent: 'research', time: 'Sun' },
     ],
-    'Older': [
+    Older: [
       { id: '7', title: 'Initial project setup', agent: 'general', time: 'Last week' },
     ],
   };
 
   const toggleDate = (date) => {
-    setExpandedDates(prev => ({ ...prev, [date]: !prev[date] }));
+    setExpandedDates((prev) => ({ ...prev, [date]: !prev[date] }));
   };
 
   const handleNewChat = () => {
@@ -74,7 +74,15 @@ const ChatSidebar = ({ selectedAgent, setSelectedAgent, selectedChat, setSelecte
   };
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        p: 2,
+        overflow: 'hidden', // outer never scrolls
+      }}
+    >
       {/* Header */}
       <Box sx={{ mb: 3 }}>
         <IconButton onClick={() => window.history.back()} sx={{ color: '#00e5ff' }}>
@@ -156,8 +164,33 @@ const ChatSidebar = ({ selectedAgent, setSelectedAgent, selectedChat, setSelecte
 
       <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)', mb: 2 }} />
 
-      {/* Chat History */}
-      <Box sx={{ flex: 1, overflow: 'auto' }}>
+      {/* Chat History — the ONLY scroll area */}
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0, // critical: lets flex child shrink and scroll
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          pr: 0.5,
+          // Firefox
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(0,229,255,0.35) transparent',
+          // WebKit
+          '&::-webkit-scrollbar': { width: 8 },
+          '&::-webkit-scrollbar-track': { background: 'transparent' },
+          '&::-webkit-scrollbar-thumb': {
+            background: 'rgba(0,229,255,0.25)',
+            borderRadius: 4,
+            border: '2px solid transparent',
+            backgroundClip: 'content-box',
+            transition: 'background 0.2s',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            background: 'rgba(0,229,255,0.55)',
+            backgroundClip: 'content-box',
+          },
+        }}
+      >
         {Object.entries(chatHistory).map(([date, chats]) => (
           <Box key={date} sx={{ mb: 1 }}>
             <ListItemButton

@@ -196,46 +196,35 @@ const ChatWindow = ({
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
-      {/* Header */}
-      {/* <Paper
-        elevation={0}
-        sx={{
-          p: 2,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          background: 'rgba(20, 20, 30, 0.8)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(0, 229, 255, 0.2)',
-        }}
-      >
-        <IconButton onClick={onToggleSidebar} sx={{ display: { md: 'none' } }}>
-          <MenuIcon />
-        </IconButton>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
-          <Avatar
-            sx={{
-              width: 32,
-              height: 32,
-              background: 'linear-gradient(45deg, #00e5ff, #ff00e5)',
-            }}
-          >
-            <BotIcon fontSize="small" />
-          </Avatar>
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-              {selectedChat ? selectedChat.title : 'New Conversation'}
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
-              {agentNames[selectedAgent] || selectedAgent}
-            </Typography>
-          </Box>
-        </Box>
-        <IconButton onClick={onToggleConfig} sx={{ display: { lg: 'none' } }}>
-          <SettingsIcon />
-        </IconButton>
-      </Paper> */}
+    // <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative' }}>
+    // {/* Messages Area — single themed scrollbar */}
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        p: 2,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 2,
+        scrollbarWidth: 'thin',
+        scrollbarColor: 'rgba(0,229,255,0.35) transparent',
+        '&::-webkit-scrollbar': { width: 8 },
+        '&::-webkit-scrollbar-track': { background: 'transparent' },
+        '&::-webkit-scrollbar-thumb': {
+          background: 'rgba(0,229,255,0.25)',
+          borderRadius: 4,
+          border: '2px solid transparent',
+          backgroundClip: 'content-box',
+          transition: 'background 0.2s',
+        },
+        '&::-webkit-scrollbar-thumb:hover': {
+          background: 'rgba(0,229,255,0.55)',
+          backgroundClip: 'content-box',
+        },
+      }}
+    >
 
       <Paper
         elevation={0}

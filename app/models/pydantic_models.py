@@ -340,3 +340,4 @@ class QueryResponse(BaseModel):
     query: str
     answer: Optional[str] = None
     sources: List[RetrievedChunk]
+    # raw_retrieval: Any = None

@@ -97,6 +97,7 @@ async def retrieve_chunks(payload: QueryRequest, db: Session = Depends(get_db)):
         query=payload.query,
         answer=None,
         sources=[service._doc_to_summary(d) for d in docs],
+        # raw_retrieval=docs
     )
 
 

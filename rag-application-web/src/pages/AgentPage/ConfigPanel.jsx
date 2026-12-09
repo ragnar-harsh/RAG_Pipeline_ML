@@ -23,7 +23,7 @@ import {
   CloudUpload as UploadIcon,
   Delete as DeleteIcon,
   CheckCircle as CheckIcon,
-  Close as CloseIcon,
+  ChevronRight as ChevronRightIcon,
   InsertDriveFile as PdfIcon,
   Refresh as RefreshIcon,
 } from '@mui/icons-material';
@@ -136,7 +136,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
           },
         });
         showToast(`"${file.name}" ingested successfully`, 'success');
-        await loadDocuments(); // refresh list from server
+        await loadDocuments();
       } catch (err) {
         const msg =
           err?.response?.data?.detail ||
@@ -148,7 +148,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
       } finally {
         setUploading(false);
         setUploadProgress(0);
-        event.target.value = ''; // allow re-selecting same file
+        event.target.value = '';
       }
     },
     [agentId, projectId, projectName, loadDocuments]
@@ -160,7 +160,15 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
   };
 
   return (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2 }}>
+    <Box
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        p: 2,
+        overflow: 'hidden', // outer never scrolls
+      }}
+    >
       {/* Header */}
       <Box sx={{ mb: 2, display: 'flex', alignItems: 'flex-start', gap: 1 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -205,6 +213,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
             <IconButton
               size="small"
               onClick={onClose}
+              aria-label="Close configuration panel"
               sx={{
                 color: '#fff',
                 background: 'rgba(255,255,255,0.06)',
@@ -216,7 +225,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
                 },
               }}
             >
-              <CloseIcon fontSize="small" />
+              <ChevronRightIcon fontSize="small" />
             </IconButton>
           </Tooltip>
         )}
@@ -289,8 +298,32 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
         )}
       </Box>
 
-      {/* Documents List */}
-      <Box sx={{ flex: 1, overflow: 'auto', mb: 2 }}>
+      {/* Documents List — the ONLY scroll area */}
+      <Box
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          mb: 2,
+          pr: 0.5,
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(255,0,229,0.35) transparent',
+          '&::-webkit-scrollbar': { width: 8 },
+          '&::-webkit-scrollbar-track': { background: 'transparent' },
+          '&::-webkit-scrollbar-thumb': {
+            background: 'rgba(255,0,229,0.25)',
+            borderRadius: 4,
+            border: '2px solid transparent',
+            backgroundClip: 'content-box',
+            transition: 'background 0.2s',
+          },
+          '&::-webkit-scrollbar-thumb:hover': {
+            background: 'rgba(255,0,229,0.55)',
+            backgroundClip: 'content-box',
+          },
+        }}
+      >
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
           <Typography variant="subtitle2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
             Uploaded Documents ({documents.length})

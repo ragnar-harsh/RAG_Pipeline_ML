@@ -44,37 +44,3 @@ ApiHttpClient.interceptors.response.use(
 
 export default ApiHttpClient;
 
-
-
-// import axios from 'axios';
-
-// const ApiHttpClient = axios.create({
-//   baseURL: import.meta.env.REACT_APP_API_URL || 'http://ragnar:8000',
-//   headers: {
-//     'Content-Type': 'application/json',
-//   },
-// });
-
-// ApiHttpClient.interceptors.request.use(
-//   (config) => {
-//     // Attach auth token if present
-//     const token = localStorage.getItem('token');
-//     if (token) {
-//       config.headers.Authorization = `Bearer ${token}`;
-//     }
-//     return config;
-//   },
-//   (error) => Promise.reject(error)
-// );
-
-// ApiHttpClient.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     // Return (not just create) the rejected promise so callers can catch it.
-//     return Promise.reject(error);
-//   }
-// );
-
-// export default ApiHttpClient;
-
-

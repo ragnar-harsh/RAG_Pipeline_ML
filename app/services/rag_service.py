@@ -28,12 +28,16 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+def _truthy(value: str) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
 
 TEMP_UPLOAD_DIR = Path("./temp_uploads")
 TEMP_UPLOAD_DIR.mkdir(exist_ok=True)
 
 VECTOR_STORE_ROOT = Path(os.getenv("VECTOR_STORE_ROOT", "./vector_stores"))
 VECTOR_STORE_ROOT.mkdir(exist_ok=True)
+_SUPPORTS_VISION_ENV = _truthy(os.getenv("LLM_SUPPORTS_VISION", "false"))
+
 
 os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
@@ -49,8 +53,11 @@ _RERANKER_MODEL = None
 
 
 
+
 class RAGService:
     """Orchestrates the RAG ingestion + transformation pipeline."""
+
+    supports_vision: bool = _SUPPORTS_VISION_ENV
 
     def __init__(self) -> None:
         self.data_ingestion = DataIngestion()
@@ -66,7 +73,7 @@ class RAGService:
         return self.llm_model
 
 
-    def _get_reranker():
+    def _get_reranker(self):
         global _RERANKER_MODEL
         if _RERANKER_MODEL is None:
             # Note: Using a lightweight model here to balance speed and performance
@@ -462,71 +469,182 @@ class RAGService:
     # ------------------------------------------------------------------ #
     # Your multimodal prompt + generation (moved verbatim, with fixes)
     # ------------------------------------------------------------------ #
+    # def generate_answer(self, rt_chunks: List[Any], query: str) -> str:
+    #     """Generate the final answer using multi-model content from chunks."""
+    #     try:
+    #         # llm_model = ChatOllama(
+    #         #     model="deepseek-v3.1:671b-cloud",
+    #         #     temperature=0,
+    #         # )
+    #         llm_model = self._get_llm_model()
+
+    #         prompt_txt = (
+    #             "Based on the following documents, please answer this question: "
+    #             f"{query}\nCONTENT TO ANALYZE:\n"
+    #         )
+
+    #         for i, chunk in enumerate(rt_chunks):
+    #             prompt_txt += f"---Document {i + 1} ----\n"
+
+    #             if "original_content" in chunk.metadata:
+    #                 original_data = json.loads(chunk.metadata["original_content"])
+
+    #                 raw_txt = original_data.get("raw_text", "")
+    #                 if raw_txt:
+    #                     prompt_txt += f"TEXT: \n{raw_txt}\n\n"
+
+    #                 tables_html = original_data.get("tables_html", [])
+    #                 if tables_html:
+    #                     prompt_txt += "TABLES:\n"
+    #                     for j, table in enumerate(tables_html):
+    #                         prompt_txt += f"Table {j + 1}:\n{table}\n\n"
+
+    #             prompt_txt += "\n"
+
+    #         prompt_txt += (
+    #             "Please provide a clear, comprehensive answer using the text, "
+    #             "tables and images above. If the document doesn't contain "
+    #             "sufficient information to answer the question, say "
+    #             '"I don\'t have enough information to answer that question '
+    #             'based on the provided documents."\n\nANSWER:'
+    #         )
+
+    #         message_content: List[Dict[str, Any]] = [
+    #             {"type": "text", "text": prompt_txt}
+    #         ]
+
+    #         for chunk in rt_chunks:
+    #             if "original_content" in chunk.metadata:
+    #                 original_data = json.loads(chunk.metadata["original_content"])
+    #                 for image in original_data.get("images_base64", []):
+    #                     message_content.append({
+    #                         "type": "image_url",
+    #                         "image_url": {"url": f"data:image/jpeg;base64, {image}"},
+    #                     })
+
+    #         message = HumanMessage(content=message_content)
+
+    #         try:
+    #             p = export_token_count_message_to_json(message=message)
+    #         except Exception as e:
+    #             logging.error("Export failed: %s", e)
+
+    #         response = llm_model.invoke([message])
+    #         return response.content
+
+    #     except Exception as exc:
+    #         logging.error("Answer generation failed: %s", exc)
+    #         return "Sorry, I encountered an error while generating the answer"
+
+
     def generate_answer(self, rt_chunks: List[Any], query: str) -> str:
         """Generate the final answer using multi-model content from chunks."""
         try:
-            # llm_model = ChatOllama(
-            #     model="deepseek-v3.1:671b-cloud",
-            #     temperature=0,
-            # )
-            llm_model = self._get_llm_model()
+            if not rt_chunks:
+                return (
+                    "I don't have enough information to answer that question "
+                    "based on the provided documents."
+                )
 
+            llm_model = self._get_llm_model()
+            supports_vision = bool(getattr(self, "supports_vision", _SUPPORTS_VISION_ENV))
+
+            # --- Parse original_content once, cache per chunk ---
+            parsed_originals: List[Dict[str, Any]] = []
+            for chunk in rt_chunks:
+                original_data: Dict[str, Any] = {}
+                if "original_content" in chunk.metadata:
+                    try:
+                        original_data = json.loads(chunk.metadata["original_content"])
+                    except (TypeError, ValueError) as parse_exc:
+                        logging.warning(
+                            "Failed to parse original_content for chunk: %s", parse_exc
+                        )
+                        original_data = {}
+                parsed_originals.append(original_data)
+
+            # --- Build the text prompt ---
             prompt_txt = (
                 "Based on the following documents, please answer this question: "
                 f"{query}\nCONTENT TO ANALYZE:\n"
             )
 
-            for i, chunk in enumerate(rt_chunks):
+            for i, original_data in enumerate(parsed_originals):
                 prompt_txt += f"---Document {i + 1} ----\n"
 
-                if "original_content" in chunk.metadata:
-                    original_data = json.loads(chunk.metadata["original_content"])
+                raw_txt = original_data.get("raw_text", "")
+                if raw_txt:
+                    prompt_txt += f"TEXT: \n{raw_txt}\n\n"
 
-                    raw_txt = original_data.get("raw_text", "")
-                    if raw_txt:
-                        prompt_txt += f"TEXT: \n{raw_txt}\n\n"
+                tables_html = original_data.get("tables_html", []) or []
+                if tables_html:
+                    prompt_txt += "TABLES:\n"
+                    for j, table in enumerate(tables_html):
+                        prompt_txt += f"Table {j + 1}:\n{table}\n\n"
 
-                    tables_html = original_data.get("tables_html", [])
-                    if tables_html:
-                        prompt_txt += "TABLES:\n"
-                        for j, table in enumerate(tables_html):
-                            prompt_txt += f"Table {j + 1}:\n{table}\n\n"
+                # Only mention images in the prompt if we will actually send them
+                if supports_vision:
+                    images = original_data.get("images_base64", []) or []
+                    if images:
+                        prompt_txt += (
+                            f"IMAGES: {len(images)} image(s) attached for this document.\n\n"
+                        )
 
                 prompt_txt += "\n"
 
-            prompt_txt += (
-                "Please provide a clear, comprehensive answer using the text, "
-                "tables and images above. If the document doesn't contain "
-                "sufficient information to answer the question, say "
-                '"I don\'t have enough information to answer that question '
-                'based on the provided documents."\n\nANSWER:'
-            )
+            if supports_vision:
+                prompt_txt += (
+                    "Please provide a clear, comprehensive answer using the text, "
+                    "tables and images above. If the document doesn't contain "
+                    "sufficient information to answer the question, say "
+                    '"I don\'t have enough information to answer that question '
+                    'based on the provided documents."\n\nANSWER:'
+                )
+            else:
+                prompt_txt += (
+                    "Please provide a clear, comprehensive answer using the text "
+                    "and tables above. If the document doesn't contain "
+                    "sufficient information to answer the question, say "
+                    '"I don\'t have enough information to answer that question '
+                    'based on the provided documents."\n\nANSWER:'
+                )
 
-            message_content: List[Dict[str, Any]] = [
-                {"type": "text", "text": prompt_txt}
-            ]
+            # --- Build the message (string for text-only, parts list for vision) ---
+            if supports_vision:
+                message_content: List[Dict[str, Any]] = [
+                    {"type": "text", "text": prompt_txt}
+                ]
+                for original_data in parsed_originals:
+                    for image in original_data.get("images_base64", []) or []:
+                        if not image:
+                            continue
+                        mime = self._detect_image_mime(image)
+                        # NOTE: no space after the comma in the data URL
+                        message_content.append(
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": f"data:{mime};base64,{image}"},
+                            }
+                        )
+                message = HumanMessage(content=message_content)
+            else:
+                message = HumanMessage(content=prompt_txt)
 
-            for chunk in rt_chunks:
-                if "original_content" in chunk.metadata:
-                    original_data = json.loads(chunk.metadata["original_content"])
-                    for image in original_data.get("images_base64", []):
-                        message_content.append({
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/jpeg;base64, {image}"},
-                        })
-
-            message = HumanMessage(content=message_content)
-
-            try:
-                p = export_token_count_message_to_json(message=message)
-            except Exception as e:
-                logging.error("Export failed: %s", e)
+            # --- Optional token-count export (non-fatal) ---
+            # try:
+            #     export_token_count_message_to_json(message=message)
+            # except Exception as export_exc:  # noqa: BLE001
+            #     logging.error(
+            #         "Export failed: %s", export_exc, exc_info=True
+            #     )
 
             response = llm_model.invoke([message])
             return response.content
 
-        except Exception as exc:
-            logging.error("Answer generation failed: %s", exc)
+        except Exception as exc:  # noqa: BLE001
+            logging.error(
+                "Answer generation failed: %s", exc, exc_info=True
+            )
             return "Sorry, I encountered an error while generating the answer"
 
 
@@ -631,48 +749,95 @@ class RAGService:
         Yields text deltas as they arrive from ChatOllama.
         """
         try:
-            llm_model = self._get_llm_model()
+            if not rt_chunks:
+                return (
+                    "I don't have enough information to answer that question "
+                    "based on the provided documents."
+                )
 
-            # ---- identical prompt construction to generate_answer ----
+            llm_model = self._get_llm_model()
+            supports_vision = bool(getattr(self, "supports_vision", _SUPPORTS_VISION_ENV))
+
+            # --- Parse original_content once, cache per chunk ---
+            parsed_originals: List[Dict[str, Any]] = []
+            for chunk in rt_chunks:
+                original_data: Dict[str, Any] = {}
+                if "original_content" in chunk.metadata:
+                    try:
+                        original_data = json.loads(chunk.metadata["original_content"])
+                    except (TypeError, ValueError) as parse_exc:
+                        logging.warning(
+                            "Failed to parse original_content for chunk: %s", parse_exc
+                        )
+                        original_data = {}
+                parsed_originals.append(original_data)
+
+            # --- Build the text prompt ---
             prompt_txt = (
                 "Based on the following documents, please answer this question: "
                 f"{query}\nCONTENT TO ANALYZE:\n"
             )
-            for i, chunk in enumerate(rt_chunks):
+
+            for i, original_data in enumerate(parsed_originals):
                 prompt_txt += f"---Document {i + 1} ----\n"
-                if "original_content" in chunk.metadata:
-                    original_data = json.loads(chunk.metadata["original_content"])
-                    raw_txt = original_data.get("raw_text", "")
-                    if raw_txt:
-                        prompt_txt += f"TEXT: \n{raw_txt}\n\n"
-                    tables_html = original_data.get("tables_html", [])
-                    if tables_html:
-                        prompt_txt += "TABLES:\n"
-                        for j, table in enumerate(tables_html):
-                            prompt_txt += f"Table {j + 1}:\n{table}\n\n"
+
+                raw_txt = original_data.get("raw_text", "")
+                if raw_txt:
+                    prompt_txt += f"TEXT: \n{raw_txt}\n\n"
+
+                tables_html = original_data.get("tables_html", []) or []
+                if tables_html:
+                    prompt_txt += "TABLES:\n"
+                    for j, table in enumerate(tables_html):
+                        prompt_txt += f"Table {j + 1}:\n{table}\n\n"
+
+                # Only mention images in the prompt if we will actually send them
+                if supports_vision:
+                    images = original_data.get("images_base64", []) or []
+                    if images:
+                        prompt_txt += (
+                            f"IMAGES: {len(images)} image(s) attached for this document.\n\n"
+                        )
+
                 prompt_txt += "\n"
 
-            prompt_txt += (
-                "Please provide a clear, comprehensive answer using the text, "
-                "tables and images above. If the document doesn't contain "
-                "sufficient information to answer the question, say "
-                '"I don\'t have enough information to answer that question '
-                'based on the provided documents."\n\nANSWER:'
-            )
+            if supports_vision:
+                prompt_txt += (
+                    "Please provide a clear, comprehensive answer using the text, "
+                    "tables and images above. If the document doesn't contain "
+                    "sufficient information to answer the question, say "
+                    '"I don\'t have enough information to answer that question '
+                    'based on the provided documents."\n\nANSWER:'
+                )
+            else:
+                prompt_txt += (
+                    "Please provide a clear, comprehensive answer using the text "
+                    "and tables above. If the document doesn't contain "
+                    "sufficient information to answer the question, say "
+                    '"I don\'t have enough information to answer that question '
+                    'based on the provided documents."\n\nANSWER:'
+                )
 
-            message_content: List[Dict[str, Any]] = [
-                {"type": "text", "text": prompt_txt}
-            ]
-            for chunk in rt_chunks:
-                if "original_content" in chunk.metadata:
-                    original_data = json.loads(chunk.metadata["original_content"])
-                    for image in original_data.get("images_base64", []):
-                        message_content.append({
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/jpeg;base64, {image}"},
-                        })
-
-            message = HumanMessage(content=message_content)
+            # --- Build the message (string for text-only, parts list for vision) ---
+            if supports_vision:
+                message_content: List[Dict[str, Any]] = [
+                    {"type": "text", "text": prompt_txt}
+                ]
+                for original_data in parsed_originals:
+                    for image in original_data.get("images_base64", []) or []:
+                        if not image:
+                            continue
+                        mime = self._detect_image_mime(image)
+                        # NOTE: no space after the comma in the data URL
+                        message_content.append(
+                            {
+                                "type": "image_url",
+                                "image_url": {"url": f"data:{mime};base64,{image}"},
+                            }
+                        )
+                message = HumanMessage(content=message_content)
+            else:
+                message = HumanMessage(content=prompt_txt)
 
             # ---- the ONLY real change: .stream() instead of .invoke() ----
             for piece in llm_model.stream([message]):
@@ -711,6 +876,26 @@ class RAGService:
             "content": doc.page_content,
             "metadata": meta,
         }
+
+    # @staticmethod
+    # def _truthy(value: str) -> bool:
+    #     return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
+
+    @staticmethod
+    def _detect_image_mime(b64: str) -> str:
+        """Best-effort mime detection from a base64 payload header."""
+        if not b64:
+            return "image/jpeg"
+        head = b64[:12]
+        if head.startswith("/9j/"):
+            return "image/jpeg"
+        if head.startswith("iVBORw0KGgo"):
+            return "image/png"
+        if head.startswith("R0lGOD"):
+            return "image/gif"
+        if head.startswith("UklGR"):
+            return "image/webp"
+        return "image/jpeg"
 
     @staticmethod
     def _generate_file_id() -> str:

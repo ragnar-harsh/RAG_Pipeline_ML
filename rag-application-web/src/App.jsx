@@ -9,6 +9,29 @@ import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { Toaster } from 'sonner';
 import { AppRoutes } from './routes';
+import { GlobalStyles } from '@mui/material';
+
+// inside your root render:
+<GlobalStyles
+  styles={{
+    '*': {
+      scrollbarWidth: 'thin',
+      scrollbarColor: 'rgba(0,229,255,0.35) transparent',
+    },
+    '*::-webkit-scrollbar': { width: 8, height: 8 },
+    '*::-webkit-scrollbar-track': { background: 'transparent' },
+    '*::-webkit-scrollbar-thumb': {
+      background: 'rgba(0,229,255,0.25)',
+      borderRadius: 4,
+      border: '2px solid transparent',
+      backgroundClip: 'content-box',
+    },
+    '*::-webkit-scrollbar-thumb:hover': {
+      background: 'rgba(0,229,255,0.55)',
+      backgroundClip: 'content-box',
+    },
+  }}
+/>
 
 const ProtectedRoute = ({ children }) => {
   const { user } = useAuth();
