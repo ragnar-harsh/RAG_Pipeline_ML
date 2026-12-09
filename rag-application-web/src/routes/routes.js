@@ -1,13 +1,13 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { useAuth } from './context/AuthContext';
-import { NeonButtonGroup } from './pages/ButtonGroup';
-import ChatLayout from './pages/ChatPage/ChatLayout';
-import { ProjectAgents } from './pages/AgentPage/ProjectAgents';
+import { LandingPage } from '../pages/LandingPage';
+import { LoginPage } from '../pages/LoginPage';
+import { SignupPage } from '../pages/SignupPage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { useAuth } from '../context/AuthContext';
+import { NeonButtonGroup } from '../pages/ButtonGroup';
+import ChatLayout from '../pages/ChatPage/ChatLayout';
+import { ProjectAgents } from '../pages/AgentPage/ProjectAgents';
 // import { ChatRouteGuard } from './pages/ChatPage/ChatRouteGuard';
 
 const ProtectedRoute = ({ children }) => {

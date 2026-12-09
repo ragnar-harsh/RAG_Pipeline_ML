@@ -1,215 +1,49 @@
-import React, { useState, useMemo } from 'react';
+// src/App.jsx
+import React, { useMemo } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { neonTheme } from './theme/theme';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { LandingPage } from './pages/LandingPage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { DashboardPage } from './pages/DashboardPage';
+// import { Provider } from 'react-redux';
+// import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { AppRoutes } from './routes';
-import { GlobalStyles } from '@mui/material';
+import { GlobalStyles, CssBaseline } from '@mui/material';
 
-// inside your root render:
-<GlobalStyles
-  styles={{
-    '*': {
-      scrollbarWidth: 'thin',
-      scrollbarColor: 'rgba(0,229,255,0.35) transparent',
-    },
-    '*::-webkit-scrollbar': { width: 8, height: 8 },
-    '*::-webkit-scrollbar-track': { background: 'transparent' },
-    '*::-webkit-scrollbar-thumb': {
-      background: 'rgba(0,229,255,0.25)',
-      borderRadius: 4,
-      border: '2px solid transparent',
-      backgroundClip: 'content-box',
-    },
-    '*::-webkit-scrollbar-thumb:hover': {
-      background: 'rgba(0,229,255,0.55)',
-      backgroundClip: 'content-box',
-    },
-  }}
-/>
+import { neonTheme } from './theme/theme';
+// import { store } from './store';           // your redux store
+import { AppRoutes } from './routes/index';
 
-const ProtectedRoute = ({ children }) => {
-  const { user } = useAuth();
-  return user ? children : <Navigate to="/login" replace />;
-};
-
-const AppContent = () => {
-  const [mode] = useState('dark');
-  const theme = useMemo(() => neonTheme(mode), [mode]);
-
-  return (
-    <ThemeProvider theme={theme}>
-      <AppRoutes />
-    </ThemeProvider>
-  );
+const globalScrollbarStyles = {
+  '*': {
+    scrollbarWidth: 'thin',
+    scrollbarColor: 'rgba(0,229,255,0.35) transparent',
+  },
+  '*::-webkit-scrollbar': { width: 8, height: 8 },
+  '*::-webkit-scrollbar-track': { background: 'transparent' },
+  '*::-webkit-scrollbar-thumb': {
+    background: 'rgba(0,229,255,0.25)',
+    borderRadius: 4,
+    border: '2px solid transparent',
+    backgroundClip: 'content-box',
+  },
+  '*::-webkit-scrollbar-thumb:hover': {
+    background: 'rgba(0,229,255,0.55)',
+    backgroundClip: 'content-box',
+  },
 };
 
 function App() {
+  const theme = useMemo(() => neonTheme('dark'), []);
+
   return (
-    <AuthProvider>
-      <Toaster 
-        richColors 
-        // position='top-right'
-        // closeButton 
-      />
-      <AppContent />
-    </AuthProvider>
+    // <Provider store={store}>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <GlobalStyles styles={globalScrollbarStyles} />
+        {/* <BrowserRouter> */}
+          <AppRoutes />
+        {/* </BrowserRouter> */}
+        <Toaster richColors />
+      </ThemeProvider>
+    // </Provider>
   );
 }
 
 export default App;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import { useState } from 'react'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from './assets/vite.svg'
-// import heroImg from './assets/hero.png'
-// import './App.css'
-
-// function App() {
-//   const [count, setCount] = useState(0)
-
-//   return (
-//     <>
-//       <section id="center">
-//         <div className="hero">
-//           <img src={heroImg} className="base" width="170" height="179" alt="" />
-//           <img src={reactLogo} className="framework" alt="React logo" />
-//           <img src={viteLogo} className="vite" alt="Vite logo" />
-//         </div>
-//         <div>
-//           <h1>Get started</h1>
-//           <p>
-//             Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-//           </p>
-//         </div>
-//         <button
-//           type="button"
-//           className="counter"
-//           onClick={() => setCount((count) => count + 1)}
-//         >
-//           Count is {count}
-//         </button>
-//       </section>
-
-//       <div className="ticks"></div>
-
-//       <section id="next-steps">
-//         <div id="docs">
-//           <svg className="icon" role="presentation" aria-hidden="true">
-//             <use href="/icons.svg#documentation-icon"></use>
-//           </svg>
-//           <h2>Documentation</h2>
-//           <p>Your questions, answered</p>
-//           <ul>
-//             <li>
-//               <a href="https://vite.dev/" target="_blank">
-//                 <img className="logo" src={viteLogo} alt="" />
-//                 Explore Vite
-//               </a>
-//             </li>
-//             <li>
-//               <a href="https://react.dev/" target="_blank">
-//                 <img className="button-icon" src={reactLogo} alt="" />
-//                 Learn more
-//               </a>
-//             </li>
-//           </ul>
-//         </div>
-//         <div id="social">
-//           <svg className="icon" role="presentation" aria-hidden="true">
-//             <use href="/icons.svg#social-icon"></use>
-//           </svg>
-//           <h2>Connect with us</h2>
-//           <p>Join the Vite community</p>
-//           <ul>
-//             <li>
-//               <a href="https://github.com/vitejs/vite" target="_blank">
-//                 <svg
-//                   className="button-icon"
-//                   role="presentation"
-//                   aria-hidden="true"
-//                 >
-//                   <use href="/icons.svg#github-icon"></use>
-//                 </svg>
-//                 GitHub
-//               </a>
-//             </li>
-//             <li>
-//               <a href="https://chat.vite.dev/" target="_blank">
-//                 <svg
-//                   className="button-icon"
-//                   role="presentation"
-//                   aria-hidden="true"
-//                 >
-//                   <use href="/icons.svg#discord-icon"></use>
-//                 </svg>
-//                 Discord
-//               </a>
-//             </li>
-//             <li>
-//               <a href="https://x.com/vite_js" target="_blank">
-//                 <svg
-//                   className="button-icon"
-//                   role="presentation"
-//                   aria-hidden="true"
-//                 >
-//                   <use href="/icons.svg#x-icon"></use>
-//                 </svg>
-//                 X.com
-//               </a>
-//             </li>
-//             <li>
-//               <a href="https://bsky.app/profile/vite.dev" target="_blank">
-//                 <svg
-//                   className="button-icon"
-//                   role="presentation"
-//                   aria-hidden="true"
-//                 >
-//                   <use href="/icons.svg#bluesky-icon"></use>
-//                 </svg>
-//                 Bluesky
-//               </a>
-//             </li>
-//           </ul>
-//         </div>
-//       </section>
-
-//       <div className="ticks"></div>
-//       <section id="spacer"></section>
-//     </>
-//   )
-// }
-
-// export default App

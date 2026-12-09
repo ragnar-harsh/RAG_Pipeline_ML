@@ -3,12 +3,12 @@ import { Box, Typography, TextField, InputAdornment, Link } from '@mui/material'
 import { AccountCircle, Email, Lock } from '@mui/icons-material';
 import { GlassContainer } from '../components/common/GlassContainer';
 import { NeonButton } from '../components/common/NeonButton';
-import { useAuth } from '../context/AuthContext';
+// import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 export const SignupPage = () => {
   const navigate = useNavigate();
-  const { signup } = useAuth();
+  // const { signup } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +16,7 @@ export const SignupPage = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (name && email && password) {
-      signup(name, email, password);
+      // signup(name, email, password);
       navigate('/dashboard');
     }
   };

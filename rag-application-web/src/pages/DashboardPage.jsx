@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Box, Container, Grid, Typography, TextField, InputAdornment, Snackbar, Alert, CircularProgress } from '@mui/material';
 import { Search, Add, Refresh } from '@mui/icons-material';
-import { Navbar } from '../components/common/Navbar';
+// import { Navbar } from '../components/common/Navbar';
 import { ProjectCard } from '../components/projects/ProjectCard';
 import { ProjectDialog } from '../components/projects/ProjectDialog';
 import { ProjectDetailsDialog } from '../components/projects/ProjectDetailsDialog';
 import { NeonButton } from '../components/common/NeonButton';
-import { useAuth } from '../context/AuthContext';
+// import { useAuth } from '../context/AuthContext';
 import { ProjectService } from '../services/projectService';
 import { useNavigate } from 'react-router-dom';
 import { fetchProjects } from '../redux/ProjectSlice';
 import { useDispatch, useSelector } from 'react-redux';
 
 export const DashboardPage = () => {
-  const { user } = useAuth();
+  // const { user } = useAuth();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -146,7 +146,7 @@ export const DashboardPage = () => {
       p: 3 
     }}>
       <Container maxWidth="xl">
-        <Navbar />
+        {/* <Navbar /> */}
         
         {/* Search and Create */}
         <Grid container spacing={3} sx={{ mb: 4 }}>
@@ -262,7 +262,7 @@ export const DashboardPage = () => {
           onCreate={handleCreateProject}
           onUpdate={handleUpdateProject}
           project={editingProject}
-          userId={user?.id}
+          userId={1}
         />
 
         {/* Project Details Dialog */}
