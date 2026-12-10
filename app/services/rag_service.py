@@ -684,8 +684,8 @@ class RAGService:
         # 3. Stream generation tokens
         for delta in self.generate_answer_stream(rt_chunks, query):
             # SSE requires escaping newlines within data frames
-            safe = delta.replace("\n", "\\n")
-            yield f"event: token\ndata: {_json.dumps(safe)}\n\n"
+            # safe = delta.replace("\n", "\\n")
+            yield f"event: token\ndata: {_json.dumps(delta)}\n\n"
 
         # 4. Terminator
         yield "event: done\ndata: {}\n\n"
@@ -729,8 +729,8 @@ class RAGService:
         # 3. Stream generation tokens
         for delta in self.generate_answer_stream(final_docs, query):
             # SSE requires escaping newlines within data frames
-            safe = delta.replace("\n", "\\n")
-            yield f"event: token\ndata: {_json.dumps(safe)}\n\n"
+            # safe = delta.replace("\n", "\\n")
+            yield f"event: token\ndata: {_json.dumps(delta)}\n\n"
 
         # 4. Terminator
         yield "event: done\ndata: {}\n\n"

@@ -146,7 +146,16 @@ const ChatLayout = () => {
           minWidth: 0, // prevents flex overflow issues
         }}
       >
-        {isStream ? (
+        <ChatWindow
+          selectedAgent={selectedAgent}
+          selectedChat={selectedChat}
+          onToggleConfig={toggleConfig}
+          onToggleSidebar={toggleSidebar}
+          isMobile={isMobile}
+          projectId={projectId}
+          agentId={agentId}
+        />
+        {/* {isStream ? (
           <ChatWindowStream
             selectedAgent={selectedAgent}
             selectedChat={selectedChat}
@@ -166,7 +175,7 @@ const ChatLayout = () => {
             projectId={projectId}
             agentId={agentId}
           />
-        )}
+        )} */}
       </Box>
 
       {/* Config toggle chevron (desktop, pinned to config drawer's LEFT edge) */}

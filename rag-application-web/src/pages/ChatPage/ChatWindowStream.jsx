@@ -38,16 +38,44 @@ const WELCOME = {
 };
 
 /** Try to decode a token frame. Returns { ok, delta } */
+/** Try to decode a token frame without ever discarding content. */
 function decodeTokenFrame(data) {
+  // 1. Empty frame — nothing to do
+  if (data == null || data === '') return { ok: true, delta: '' };
+
+  // 2. OpenAI-style sentinel
+  if (data === '[DONE]') return { ok: true, delta: '', done: true };
+
+  // 3. Try strict JSON first (the happy path)
   try {
     const parsed = JSON.parse(data);
     if (typeof parsed === 'string') return { ok: true, delta: parsed };
     if (parsed && typeof parsed.delta === 'string') return { ok: true, delta: parsed.delta };
-    return { ok: false, delta: '' };
+    if (parsed && typeof parsed.content === 'string') return { ok: true, delta: parsed.content };
+    if (parsed && typeof parsed.text === 'string') return { ok: true, delta: parsed.text };
+    return { ok: true, delta: '' };
   } catch {
-    // Not valid JSON — DON'T treat as raw text (corrupts punctuation/escapes).
-    return { ok: false, delta: '' };
+    /* fall through to recovery */
   }
+
+  // 4. Recover: the frame looked like JSON but a raw newline broke it.
+  //    Pull out the value of the first "delta" / "content" / "text" key,
+  //    then unescape the common JSON escapes. This preserves \n, tabs, quotes.
+  const m = data.match(/"(?:delta|content|text)"\s*:\s*"([\s\S]*)"\s*\}?\s*$/);
+  if (m) {
+    const raw = m[1];
+    const unescaped = raw
+      .replace(/\\n/g, '\n')
+      .replace(/\\t/g, '\t')
+      .replace(/\\r/g, '\r')
+      .replace(/\\"/g, '"')
+      .replace(/\\\\/g, '\\');
+    return { ok: true, delta: unescaped };
+  }
+
+  // 5. Not JSON at all — treat as raw text token (no leading "data:" here,
+  //    consumeSSE already stripped it)
+  return { ok: true, delta: data };
 }
 
 const ChatWindowStream = ({
@@ -133,12 +161,14 @@ const ChatWindowStream = ({
               break;
             }
             case 'token': {
-              const { ok, delta } = decodeTokenFrame(data);
-              if (!ok) return; // drop malformed frame; never inject raw escaped text
-              accumulated += delta;
-              setMessages((prev) => prev.map((m) =>
-                m.id === assistantId ? { ...m, content: accumulated } : m
-              ));
+              const { ok, delta, done } = decodeTokenFrame(data);
+              if (!ok || done) break;
+              if (delta) {
+                accumulated += delta;
+                setMessages((prev) =>
+                  prev.map((m) => (m.id === assistantId ? { ...m, content: accumulated } : m))
+                );
+              }
               break;
             }
             case 'usage':
