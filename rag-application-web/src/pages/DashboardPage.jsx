@@ -54,7 +54,7 @@ export const DashboardPage = () => {
   // };
 
   const handleOpenProjectAgents = (project) => {
-    navigate(`/Project/${project.id}/Agents`);
+    navigate(`/dashboard/Project/${project.id}/Agents`);
   };
 
   const showSnackbar = (message, severity = 'success') => {

@@ -127,11 +127,14 @@ class EmbeddingModelResponse(EmbeddingModelBase, BaseModelFields):
     class Config:
         from_attributes = True
 
+
+
 # Vector DB Models
 class VectorDBBase(BaseModel):
     name: str
     description: Optional[str] = None
     endpoint: str
+    api_key: str
     user_id: int
 
 class VectorDBCreate(VectorDBBase):
@@ -141,6 +144,7 @@ class VectorDBUpdate(BaseModel):
     name: Optional[str] = None
     description: Optional[str] = None
     endpoint: Optional[str] = None
+    api_key: Optional[str] = None
     isActive: Optional[bool] = None
 
 class VectorDBResponse(VectorDBBase, BaseModelFields):

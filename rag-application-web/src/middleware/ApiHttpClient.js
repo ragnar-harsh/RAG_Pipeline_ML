@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from '../components/toast/ToastProvider';
 
 const ApiHttpClient = axios.create({
   baseURL: import.meta.env.REACT_APP_API_URL || 'http://ragnar:8000',
@@ -27,13 +28,8 @@ ApiHttpClient.interceptors.response.use(
   (response) => response,
   (error) => {
     // Normalize so every consumer can rely on `error.userMessage`
-    const data = error?.response?.data;
-    error.userMessage =
-      data?.detail ||
-      data?.message ||
-      (typeof data === 'string' ? data : null) ||
-      error.message ||
-      'Something went wrong';
+    const msg = err?.response?.data?.detail || err?.message || 'Request failed';
+    toast.error('API error', msg);
 
     // Optional: global 401 handling (redirect to login, etc.)
     // if (error.response?.status === 401) { ... }

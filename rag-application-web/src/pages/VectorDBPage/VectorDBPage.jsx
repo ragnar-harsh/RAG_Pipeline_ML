@@ -25,7 +25,6 @@ import {
   InputAdornment,
   TablePagination,
   Stack,
-  MenuItem,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -34,12 +33,17 @@ import {
   Refresh as RefreshIcon,
   Search as SearchIcon,
   Storage as StorageIcon,
+  Visibility as VisibilityIcon,
+  VisibilityOff as VisibilityOffIcon,
+  VpnKey as KeyIcon,
 } from '@mui/icons-material';
+import { useSelector } from 'react-redux';
 import { VectorDbService } from '../../services/VectorDBService';
-// import { useAppSelector } from '../store/hooks'; // adjust to your redux hooks
+import { selectUserId } from '../../redux/UserSlice';
+import { toast } from '../../components/toast/ToastProvider';
 
 /* ---------- helpers ---------- */
-const emptyForm = { name: '', description: '', endpoint: '', user_id: '' };
+const emptyForm = { name: '', description: '', endpoint: '', api_key: '' };
 
 const extractError = (err) =>
   err?.response?.data?.detail ||
@@ -47,7 +51,16 @@ const extractError = (err) =>
   err?.message ||
   'Something went wrong';
 
+const maskKey = (key) => {
+  if (!key) return '—';
+  const str = String(key);
+  return str.length <= 4 ? '••••' : `${'•'.repeat(8)}${str.slice(-4)}`;
+};
+
 const VectorDBsPage = () => {
+  /* ---------- redux ---------- */
+  const userId = useSelector(selectUserId);
+
   /* ---------- state ---------- */
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -62,16 +75,13 @@ const VectorDBsPage = () => {
   const [form, setForm] = useState(emptyForm);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [showKey, setShowKey] = useState(false);
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const [toast, setToast] = useState({ open: false, msg: '', severity: 'success' });
-  const showToast = (msg, severity = 'success') => setToast({ open: true, msg, severity });
-
-  // current logged-in user id (optional fallback for user_id)
-  const currentUser = 1;
-  const defaultUserId = currentUser?.id ?? '';
+  // const [toast, setToast] = useState({ open: false, msg: '', severity: 'success' });
+  // const showToast = (msg, severity = 'success') => setToast({ open: true, msg, severity });
 
   /* ---------- load ---------- */
   const load = useCallback(async () => {
@@ -109,15 +119,15 @@ const VectorDBsPage = () => {
   );
 
   useEffect(() => {
-    // if current page becomes empty after filter/delete, snap back
     if (page > 0 && page * rowsPerPage >= filtered.length) setPage(0);
   }, [filtered.length, page, rowsPerPage]);
 
   /* ---------- dialog ---------- */
   const openCreate = () => {
     setEditingId(null);
-    setForm({ ...emptyForm, user_id: defaultUserId });
+    setForm({ ...emptyForm });
     setFormErrors({});
+    setShowKey(false);
     setDialogOpen(true);
   };
 
@@ -127,9 +137,10 @@ const VectorDBsPage = () => {
       name: row.name ?? '',
       description: row.description ?? '',
       endpoint: row.endpoint ?? '',
-      user_id: row.user_id ?? defaultUserId,
+      api_key: row.api_key ?? '', // never prefill a real key from server
     });
     setFormErrors({});
+    setShowKey(false);
     setDialogOpen(true);
   };
 
@@ -143,8 +154,9 @@ const VectorDBsPage = () => {
     const e = {};
     if (!form.name.trim()) e.name = 'Name is required';
     if (!form.endpoint.trim()) e.endpoint = 'Endpoint is required';
-    if (form.user_id === '' || Number.isNaN(Number(form.user_id)))
-      e.user_id = 'User ID must be a number';
+    // api_key required only when creating; optional on edit (keeps existing)
+    if (editingId == null && !form.api_key.trim())
+      e.api_key = 'API key is required';
     setFormErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -152,27 +164,33 @@ const VectorDBsPage = () => {
   /* ---------- save ---------- */
   const handleSave = async () => {
     if (!validate()) return;
+    if (userId == null) {
+      toast.error('No user id available — please log in again.', 'error');
+      return;
+    }
 
     const payload = {
       name: form.name.trim(),
       description: form.description.trim(),
       endpoint: form.endpoint.trim(),
-      user_id: Number(form.user_id),
+      user_id: Number(userId),
     };
+    // include api_key only when provided (so edit doesn't wipe existing key)
+    if (form.api_key.trim()) payload.api_key = form.api_key.trim();
 
     setSaving(true);
     try {
       if (editingId == null) {
         await VectorDbService.createVectorDb(payload);
-        showToast('Vector DB created', 'success');
+        toast.success('Vector DB created', 'Successfull');
       } else {
         await VectorDbService.updateVectorDb(editingId, payload);
-        showToast('Vector DB updated', 'success');
+        toast.success('Vector DB updated');
       }
       setDialogOpen(false);
       await load();
     } catch (err) {
-      showToast(extractError(err), 'error');
+      toast.error(extractError(err));
     } finally {
       setSaving(false);
     }
@@ -185,11 +203,11 @@ const VectorDBsPage = () => {
     setDeleting(true);
     try {
       await VectorDbService.deleteVectorDb(id);
-      showToast('Vector DB deleted', 'success');
+      toast.success('Vector DB deleted');
       setDeleteTarget(null);
       await load();
     } catch (err) {
-      showToast(extractError(err), 'error');
+      toast.error(extractError(err), 'error');
     } finally {
       setDeleting(false);
     }
@@ -240,6 +258,7 @@ const VectorDBsPage = () => {
             </Typography>
             <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.5)' }}>
               {filtered.length} total
+              {userId != null && ` · user #${userId}`}
             </Typography>
           </Box>
         </Box>
@@ -335,7 +354,7 @@ const VectorDBsPage = () => {
         <Table>
           <TableHead>
             <TableRow sx={{ background: 'rgba(0,255,136,0.06)' }}>
-              {['Name', 'Description', 'Endpoint', 'User ID', 'Actions'].map((h) => (
+              {['Name', 'Description', 'Endpoint', 'API Key', 'Actions'].map((h) => (
                 <TableCell
                   key={h}
                   sx={{
@@ -380,7 +399,7 @@ const VectorDBsPage = () => {
                     }}
                   >
                     <TableCell sx={{ color: '#fff', fontWeight: 600 }}>{row.name}</TableCell>
-                    <TableCell sx={{ color: 'rgba(255,255,255,0.65)', maxWidth: 260 }}>
+                    <TableCell sx={{ color: 'rgba(255,255,255,0.65)', maxWidth: 220 }}>
                       <Typography variant="body2" noWrap title={row.description}>
                         {row.description || '—'}
                       </Typography>
@@ -390,7 +409,7 @@ const VectorDBsPage = () => {
                         label={row.endpoint}
                         size="small"
                         sx={{
-                          maxWidth: 260,
+                          maxWidth: 240,
                           fontFamily: 'monospace',
                           fontSize: '0.72rem',
                           background: 'rgba(0,229,255,0.1)',
@@ -399,7 +418,20 @@ const VectorDBsPage = () => {
                         }}
                       />
                     </TableCell>
-                    <TableCell sx={{ color: 'rgba(255,255,255,0.65)' }}>{row.user_id ?? '—'}</TableCell>
+                    <TableCell>
+                      <Chip
+                        icon={<KeyIcon sx={{ fontSize: '14px !important', color: '#00ff88 !important' }} />}
+                        label={maskKey(row.api_key ?? row.apiKey)}
+                        size="small"
+                        sx={{
+                          fontFamily: 'monospace',
+                          fontSize: '0.72rem',
+                          background: 'rgba(0,255,136,0.08)',
+                          color: '#00ff88',
+                          border: '1px solid rgba(0,255,136,0.25)',
+                        }}
+                      />
+                    </TableCell>
                     <TableCell align="right">
                       <Tooltip title="Edit">
                         <IconButton
@@ -504,15 +536,39 @@ const VectorDBsPage = () => {
               helperText={formErrors.endpoint}
             />
             <TextField
-              label="User ID"
+              label="API Key"
               fullWidth
-              required
-              type="number"
-              value={form.user_id}
-              onChange={(e) => setForm((f) => ({ ...f, user_id: e.target.value }))}
-              error={!!formErrors.user_id}
-              helperText={formErrors.user_id}
+              required={editingId == null}
+              type={showKey ? 'text' : 'password'}
+              placeholder={editingId == null ? 'Enter API key' : 'Leave blank to keep existing key'}
+              value={form.api_key}
+              onChange={(e) => setForm((f) => ({ ...f, api_key: e.target.value }))}
+              error={!!formErrors.api_key}
+              helperText={
+                formErrors.api_key ||
+                (editingId != null ? 'Leave blank to keep the current key.' : '')
+              }
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <KeyIcon fontSize="small" sx={{ color: 'rgba(0,255,136,0.6)' }} />
+                  </InputAdornment>
+                ),
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      size="small"
+                      onClick={() => setShowKey((v) => !v)}
+                      edge="end"
+                      aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                    >
+                      {showKey ? <VisibilityOffIcon fontSize="small" /> : <VisibilityIcon fontSize="small" />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
+            {/* userId is sent silently in the payload — no input needed */}
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2.5, pt: 1 }}>
@@ -522,7 +578,7 @@ const VectorDBsPage = () => {
           <Button
             variant="contained"
             onClick={handleSave}
-            disabled={saving}
+            disabled={saving || userId == null}
             startIcon={saving ? <CircularProgress size={16} sx={{ color: '#000' }} /> : null}
             sx={{
               background: 'linear-gradient(45deg, #00ff88, #00e5ff)',
@@ -576,7 +632,7 @@ const VectorDBsPage = () => {
         </DialogActions>
       </Dialog>
 
-      <Snackbar
+      {/* <Snackbar
         open={toast.open}
         autoHideDuration={3500}
         onClose={() => setToast((t) => ({ ...t, open: false }))}
@@ -594,7 +650,7 @@ const VectorDBsPage = () => {
         >
           {toast.msg}
         </Alert>
-      </Snackbar>
+      </Snackbar> */}
     </Box>
   );
 };

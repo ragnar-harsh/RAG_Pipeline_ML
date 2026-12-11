@@ -67,15 +67,21 @@ export const AppRoutes = () => {
             <Route path="/buttons" element={<NeonButtonGroup />} />
 
             {/* ================= PROJECT ROUTES ================= */}
+            
             <Route path="/Project/:projectId/Agents" element={<ProjectAgents />} />
             <Route
-                path="/Project/:projectId/Agents/:agentId/Chat"
+                path="/dashboard/Project/:projectId/Agents/:agentId/Chat"
                 element={<ChatLayout />}
             />
 
             {/* ================= APP SHELL (Sidebar + Navbar) — ONLY /dashboard/* ================= */}
             <Route path="/dashboard" element={<AppLayout />}>
                 <Route index element={<Navigate to="overview" replace />} />
+
+                <Route path="Project/:projectId/Agents" element={<ProjectAgents />} />
+                {/* <Route path="Project/:projectId/Agents/:agentId/Chat" element={<ChatLayout />} */}
+                {/* /> */}
+
 
                 <Route path="overview" element={<DashboardPage />} />
                 <Route path="models/llm" element={<LLMModelsPage />} />

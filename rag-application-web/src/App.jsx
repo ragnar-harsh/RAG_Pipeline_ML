@@ -3,8 +3,9 @@ import React, { useMemo } from 'react';
 import { ThemeProvider } from '@mui/material/styles';
 // import { Provider } from 'react-redux';
 // import { BrowserRouter } from 'react-router-dom';
-import { Toaster } from 'sonner';
+// import { Toaster } from 'sonner';
 import { GlobalStyles, CssBaseline } from '@mui/material';
+import { ToastProvider } from './components/toast/ToastProvider';
 
 import { neonTheme } from './theme/theme';
 // import { store } from './store';           // your redux store
@@ -34,14 +35,23 @@ function App() {
 
   return (
     // <Provider store={store}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        <GlobalStyles styles={globalScrollbarStyles} />
-        {/* <BrowserRouter> */}
-          <AppRoutes />
-        {/* </BrowserRouter> */}
-        <Toaster richColors />
-      </ThemeProvider>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <GlobalStyles styles={globalScrollbarStyles} />
+      {/* <BrowserRouter> */}
+      <ToastProvider
+        position="bottom-right"
+        duration={4000}
+        maxVisible={5}
+        closable
+        pauseOnHover
+      >
+
+        <AppRoutes />
+      </ToastProvider>
+      {/* </BrowserRouter> */}
+      {/* <Toaster richColors /> */}
+    </ThemeProvider>
     // </Provider>
   );
 }

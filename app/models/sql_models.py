@@ -97,6 +97,7 @@ class VectorDB(Base):
     name = Column(String)
     description = Column(Text)
     endpoint = Column(String)
+    api_key = Column(String, nullable=True)  # Add this column
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     isActive = Column(Boolean, default=True)
