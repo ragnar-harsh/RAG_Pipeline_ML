@@ -9,8 +9,8 @@ from app.models.pydantic_models import IngestResponse, QueryRequest, QueryRespon
 from app.services.rag_service import RAGService
 from app.services.document_service import DocumentService
 from app.services.agent_service import AgentService
-from app.src.RAG_Pipeline.exception import CustomException
-from app.src.RAG_Pipeline.logger import logging
+from app.src.exception import CustomException
+from app.src.logger import logging
 from app.core.database import get_db
 
 

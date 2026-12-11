@@ -6,8 +6,8 @@ import json
 
 from pathlib import Path
 
-from app.src.RAG_Pipeline.exception import CustomException
-from app.src.RAG_Pipeline.logger import logging
+from app.src.exception import CustomException
+from app.src.logger import logging
 
 from unstructured.chunking.title import chunk_by_title
 # from langchain_ollama import ChatOllama

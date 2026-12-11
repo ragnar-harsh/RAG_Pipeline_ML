@@ -3,8 +3,8 @@ import sys
 from dataclasses import dataclass
 from collections import Counter
 
-from app.src.RAG_Pipeline.exception import CustomException
-from app.src.RAG_Pipeline.logger import logging
+from app.src.exception import CustomException
+from app.src.logger import logging
 
 
 # import pandas as pd

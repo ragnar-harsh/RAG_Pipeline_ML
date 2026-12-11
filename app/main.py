@@ -2,7 +2,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
-from app.src.RAG_Pipeline.logger import logging
+from app.src.logger import logging
 # from app.routers import documents
 
 from app.api.v1 import (
