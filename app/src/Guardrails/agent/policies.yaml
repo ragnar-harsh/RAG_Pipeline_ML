@@ -1,0 +1,14 @@
+# guardrails/agent/policies.yaml
+default_action: block          # safest default
+
+tools:
+  search_kb:   { action: allow }
+  fetch_url:   { action: allow, constraints: { schemes: [https] } }
+  execute_sql: { action: review }    # HITL
+  send_email:  { action: review }
+  delete_record: { action: block }
+
+# Regex whitelist for allowed SQL tables
+constraints:
+  execute_sql:
+    allowed_tables: ["products", "orders", "faq"]
