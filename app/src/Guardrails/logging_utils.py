@@ -1,11 +1,17 @@
 """Central logging setup — writes to guardrail-logs/."""
+from datetime import datetime
 import logging
 import os
 from logging.handlers import RotatingFileHandler
-from Guardrails.config import get_config
+from app.src.Guardrails.config import get_config
 
 
 _initialized = False
+
+
+def _with_timestamp(filename: str, stamp: str) -> str:
+    base, ext = os.path.splitext(filename)
+    return f"{base}_{stamp}{ext or '.log'}"
 
 
 def _make_handler(path: str, level: int, cfg) -> RotatingFileHandler:
@@ -34,11 +40,15 @@ def init_logging():
     cfg = get_config()
     root = logging.getLogger("guardrails")
     root.setLevel(getattr(logging, cfg.logging.level.upper(), logging.INFO))
+    root.propagate = False
 
     if not root.handlers:
-        root.addHandler(_make_handler(cfg.logging.log_file, logging.INFO, cfg))
+        stamp = datetime.now().strftime("%Y_%m_%d_%H_%M")
         root.addHandler(
-            _make_handler(cfg.logging.error_file, logging.ERROR, cfg)
+            _make_handler(_with_timestamp(cfg.logging.log_file, stamp), logging.INFO, cfg)
+        )
+        root.addHandler(
+            _make_handler(_with_timestamp(cfg.logging.error_file, stamp), logging.ERROR, cfg)
         )
 
     _initialized = True

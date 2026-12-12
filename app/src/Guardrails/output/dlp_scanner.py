@@ -1,10 +1,10 @@
 """DLP on final model output."""
-from Guardrails.input.pii_ingress import scan_and_redact as _scan
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.input.pii_ingress import scan_and_redact as _scan
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
-def enforce_dlp(text: str, request_id: str | None = None) -> str:
-    audit = AuditLogger("OutputDLP", "output", request_id)
+def enforce_dlp(text: str, request_id: str | None = None, query: QueryContext | None = None) -> str:
+    audit = AuditLogger("OutputDLP", "output", request_id, query=query)
     audit.called(text_len=len(text))
     try:
         cleaned, findings = _scan(text, request_id)

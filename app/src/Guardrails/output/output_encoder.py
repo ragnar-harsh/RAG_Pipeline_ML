@@ -1,13 +1,13 @@
 """HTML/JS encoding on output."""
 import html
 import json
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
-def encode(text: str, request_id: str | None = None) -> str:
+def encode(text: str, request_id: str | None = None, query: QueryContext | None = None) -> str:
     cfg = get_config().output
-    audit = AuditLogger("OutputEncoder", "output", request_id)
+    audit = AuditLogger("OutputEncoder", "output", request_id, query=query)
     audit.called()
     try:
         if cfg.encode_mode == "html":

@@ -100,7 +100,7 @@ const ChatWindow = ({
 
   // ... inside your component:
   const [configAnchorEl, setConfigAnchorEl] = useState(null);
-  const [advancedRag, setAdvancedRag] = useState(false);
+  const [advancedRag, setAdvancedRag] = useState(true);
   const [kValue, setKValue] = useState(5);
 
   const handleConfigOpen = (e) => setConfigAnchorEl(e.currentTarget);

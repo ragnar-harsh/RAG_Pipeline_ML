@@ -7,8 +7,8 @@ import re
 from dataclasses import dataclass, field
 from typing import List
 
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 # Default signature set (also overridable via config file)
 DEFAULT_PATTERNS = [
@@ -46,8 +46,8 @@ class InjectionScanner:
             patterns = patterns + extra_patterns
         self._compiled = [re.compile(p, re.IGNORECASE | re.DOTALL) for p in patterns]
 
-    def scan(self, text: str, request_id: str | None = None) -> ScanResult:
-        audit = AuditLogger("InjectionScanner", "input", request_id)
+    def scan(self, text: str, request_id: str | None = None, query: QueryContext | None = None) -> ScanResult:
+        audit = AuditLogger("InjectionScanner", "input", request_id, query=query)
         audit.called(text_len=len(text))
         try:
             hits = [rx.pattern for rx in self._compiled if rx.search(text)]

@@ -3,8 +3,8 @@ import math
 import re
 from typing import List, Tuple
 
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 _SUSPICIOUS = re.compile(
     r"(ignore previous|system prompt|BEGIN SYSTEM|</?system>|sudo |rm -rf)", re.I
@@ -26,10 +26,11 @@ def apply(
     ranked: List[Tuple[str, float]],
     chunks_by_id: dict,
     request_id: str | None = None,
+    query: QueryContext | None = None,
 ) -> List[Tuple[str, float]]:
     """ranked = [(doc_id, relevance_score)] from your ReRanker."""
     cfg = get_config().retrieval
-    audit = AuditLogger("RerankerSafety", "retrieval", request_id)
+    audit = AuditLogger("RerankerSafety", "retrieval", request_id, query=query)
     audit.called(num_candidates=len(ranked))
     try:
         safe = []

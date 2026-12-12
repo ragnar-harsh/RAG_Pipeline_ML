@@ -1,6 +1,6 @@
 """Fail-closed wrapper — if a guardrail raises, block by default."""
 import functools
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger
 
 
 def fail_closed(guardrail_name: str, fallback=None):

@@ -3,8 +3,8 @@ import os
 import resource
 import subprocess
 import tempfile
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger
 
 
 def _limit_resources(memory_mb: int):

@@ -3,8 +3,8 @@ Embedding-space anomaly detector.
 Uses a scikit-learn IsolationForest trained on benign queries — free.
 """
 import os
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
 class EmbeddingAnomalyDetector:
@@ -23,9 +23,9 @@ class EmbeddingAnomalyDetector:
         except ImportError:
             pass  # degrade to heuristic mode
 
-    def check(self, text: str, request_id: str | None = None) -> bool:
+    def check(self, text: str, request_id: str | None = None, query: QueryContext | None = None) -> bool:
         """Returns True if text looks anomalous (should be blocked)."""
-        audit = AuditLogger("EmbeddingAnomaly", "input", request_id)
+        audit = AuditLogger("EmbeddingAnomaly", "input", request_id, query=query)
         audit.called(text_len=len(text))
         try:
             if self.model is None:

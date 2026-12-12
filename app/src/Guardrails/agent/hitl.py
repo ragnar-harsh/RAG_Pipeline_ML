@@ -1,11 +1,11 @@
 """Human-in-the-loop trigger hooks."""
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
-def requires_hitl(tool: str, request_id: str | None = None) -> bool:
+def requires_hitl(tool: str, request_id: str | None = None, query: QueryContext | None = None) -> bool:
     cfg = get_config().agent
-    audit = AuditLogger("HITL", "agent", request_id)
+    audit = AuditLogger("HITL", "agent", request_id, query=query)
     audit.called(tool=tool)
     try:
         hit = cfg.enable_hitl and tool in cfg.hitl_actions

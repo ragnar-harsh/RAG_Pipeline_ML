@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import Any, Dict
 
 import yaml  # free, pip install pyyaml
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
 @dataclass
@@ -25,9 +25,9 @@ class PolicyEngine:
             self.policy = {"default_action": "block", "tools": {}}
 
     def evaluate(
-        self, tool: str, args: Dict[str, Any], request_id: str | None = None
+        self, tool: str, args: Dict[str, Any], request_id: str | None = None, query: QueryContext | None = None
     ) -> Decision:
-        audit = AuditLogger("PolicyEngine", "agent", request_id)
+        audit = AuditLogger("PolicyEngine", "agent", request_id, query=query)
         audit.called(tool=tool, arg_keys=list(args.keys()))
         try:
             rule = self.policy.get("tools", {}).get(tool)

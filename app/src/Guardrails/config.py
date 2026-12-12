@@ -19,17 +19,40 @@ def _env_float(key: str, default: float) -> float:
     return float(os.getenv(key, default))
 
 
+# @dataclass
+# class LoggingConfig:
+#     # Where audit logs are written (folder requested by user)
+#     log_dir: str = os.getenv("GUARDRAIL_LOG_DIR", "guardrail-logs")
+#     log_file: str = os.getenv("GUARDRAIL_LOG_FILE", "guardrails-audit.log")
+#     error_file: str = os.getenv("GUARDRAIL_ERROR_FILE", "guardrails-errors.log")
+#     level: str = os.getenv("GUARDRAIL_LOG_LEVEL", "INFO")
+#     rotate_max_bytes: int = _env_int("GUARDRAIL_LOG_MAX_BYTES", 10 * 1024 * 1024)
+#     rotate_backup_count: int = _env_int("GUARDRAIL_LOG_BACKUPS", 5)
+#     # Never log raw sensitive content — only hashes + rule hits
+#     log_content_hashes: bool = _env_bool("GUARDRAIL_LOG_HASHES", True)
+
+
+
 @dataclass
 class LoggingConfig:
-    # Where audit logs are written (folder requested by user)
-    log_dir: str = os.getenv("GUARDRAIL_LOG_DIR", "/logs/guardrail-logs")
+    log_dir: str = os.getenv("GUARDRAIL_LOG_DIR", "guardrail-logs")
     log_file: str = os.getenv("GUARDRAIL_LOG_FILE", "guardrails-audit.log")
     error_file: str = os.getenv("GUARDRAIL_ERROR_FILE", "guardrails-errors.log")
     level: str = os.getenv("GUARDRAIL_LOG_LEVEL", "INFO")
     rotate_max_bytes: int = _env_int("GUARDRAIL_LOG_MAX_BYTES", 10 * 1024 * 1024)
     rotate_backup_count: int = _env_int("GUARDRAIL_LOG_BACKUPS", 5)
-    # Never log raw sensitive content — only hashes + rule hits
-    log_content_hashes: bool = _env_bool("GUARDRAIL_LOG_HASHES", True)
+
+    # --- NEW: query capture policy ---
+    # "full" | "redacted" | "hash"
+    query_capture: str = os.getenv("GUARDRAIL_LOG_QUERY", "redacted")
+
+    # How many leading characters of the (redacted) query to keep in preview
+    query_preview_chars: int = _env_int("GUARDRAIL_LOG_QUERY_PREVIEW", 100)
+
+    # Whether to store the whole redacted query (only honored in "redacted"/"full" modes)
+    store_full_redacted_query: bool = _env_bool(
+        "GUARDRAIL_LOG_FULL_REDACTED", False
+    )
 
 
 @dataclass
@@ -72,6 +95,8 @@ class RetrievalConfig:
     joint_filter_require_both: bool = _env_bool("GR_JOINT_FILTER_BOTH", True)
 
     enable_context_fencing: bool = _env_bool("GR_CONTEXT_FENCE_ENABLED", True)
+    # config.py RetrievalConfig
+    require_source: bool = _env_bool("GR_PROVENANCE_REQUIRE_SOURCE", False)
 
 
 @dataclass

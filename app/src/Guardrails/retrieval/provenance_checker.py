@@ -2,8 +2,8 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from Guardrails.config import get_config
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 
 @dataclass
@@ -15,13 +15,16 @@ class Document:
     verified: bool = False
 
 
-def check(doc: Document, request_id: str | None = None) -> bool:
+def check(doc: Document, request_id: str | None = None, query: QueryContext | None = None) -> bool:
     """Return True if doc is trusted enough to proceed."""
     cfg = get_config().retrieval
-    audit = AuditLogger("ProvenanceChecker", "retrieval", request_id)
+    audit = AuditLogger("ProvenanceChecker", "retrieval", request_id, query=query)
     audit.called(doc_id=doc.id, source=doc.source)
     try:
         now = datetime.now(timezone.utc)
+        if doc.source in ("", "unknown") and not cfg.require_source:
+            audit.pass_(reason="source_not_required")
+            return True
         if doc.source not in [s.strip() for s in cfg.trusted_sources]:
             audit.block("untrusted_source", source=doc.source)
             return False

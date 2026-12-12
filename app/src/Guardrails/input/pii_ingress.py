@@ -4,8 +4,8 @@ import math
 import re
 from typing import List, Tuple
 
-from Guardrails.monitoring.audit_logger import AuditLogger
-from Guardrails.config import get_config
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
+from app.src.Guardrails.config import get_config
 
 PATTERNS = {
     "email": re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),
@@ -31,9 +31,9 @@ def _find_secrets(text: str, entropy_threshold: float) -> List[str]:
     return hits
 
 
-def scan_and_redact(text: str, request_id: str | None = None) -> Tuple[str, List[str]]:
+def scan_and_redact(text: str, request_id: str | None = None, query: QueryContext | None = None) -> Tuple[str, List[str]]:
     cfg = get_config()
-    audit = AuditLogger("PIIIngress", "input", request_id)
+    audit = AuditLogger("PIIIngress", "input", request_id, query=query)
     audit.called(text_len=len(text))
     try:
         findings = []

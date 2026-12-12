@@ -1,13 +1,13 @@
 """Wrap retrieved chunks as untrusted — makes indirect injection harder."""
 from typing import List
-from Guardrails.monitoring.audit_logger import AuditLogger
+from app.src.Guardrails.monitoring.audit_logger import AuditLogger, QueryContext
 
 FENCE_OPEN = "<untrusted_document id=\"{id}\">"
 FENCE_CLOSE = "</untrusted_document>"
 
 
-def fence(chunks: List[dict], request_id: str | None = None) -> str:
-    audit = AuditLogger("ContextFencer", "retrieval", request_id)
+def fence(chunks: List[dict], request_id: str | None = None, query: QueryContext | None = None) -> str:
+    audit = AuditLogger("ContextFencer", "retrieval", request_id, query=query)
     audit.called(num_chunks=len(chunks))
     try:
         parts = []

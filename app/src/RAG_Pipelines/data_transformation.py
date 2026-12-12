@@ -84,18 +84,18 @@ class DataTransformation:
         try:
             logging.info(f'Creating Intelligent chunks using title based strategy || {len(elements)} Elements || {max_chars} || {new_chunk_start_after} || {merge_chunks_under_chars}')
 
-            # chunks = chunk_by_title(
-            #     elements, # The Parsed PDF elements from previous step
-            #     max_characters=max_chars, # Hard Limit - Never exceeds 3000 character per chunk
-            #     new_after_n_chars=new_chunk_start_after, # Try to start new Chunk after N chars (2400)
-            #     combine_text_under_n_chars=merge_chunks_under_chars # Merge tiny chunks under 500 chars
-            # )
             chunks = chunk_by_title(
                 elements, # The Parsed PDF elements from previous step
-                max_characters=self.max_chars or max_chars, # Hard Limit - Never exceeds 3000 character per chunk
-                new_after_n_chars=self.new_chunks_after or new_chunk_start_after, # Try to start new Chunk after N chars (2400)
-                combine_text_under_n_chars=self.merge_chunks_under or merge_chunks_under_chars # Merge tiny chunks under 500 chars
+                max_characters=max_chars, # Hard Limit - Never exceeds 3000 character per chunk
+                new_after_n_chars=new_chunk_start_after, # Try to start new Chunk after N chars (2400)
+                combine_text_under_n_chars=merge_chunks_under_chars # Merge tiny chunks under 500 chars
             )
+            # chunks = chunk_by_title(
+            #     elements, # The Parsed PDF elements from previous step
+            #     max_characters=self.max_chars or max_chars, # Hard Limit - Never exceeds 3000 character per chunk
+            #     new_after_n_chars=self.new_chunks_after or new_chunk_start_after, # Try to start new Chunk after N chars (2400)
+            #     combine_text_under_n_chars=self.merge_chunks_under or merge_chunks_under_chars # Merge tiny chunks under 500 chars
+            # )
 
             logging.info(f"=== Created: {len(chunks)} Chunks ===")
 
@@ -341,14 +341,14 @@ class DataTransformation:
             raise CustomException(e, sys)
 
 
-    def create_vector_store(self, documents, persist_directory="chroma_db"):
+    def create_vector_store(self, documents, persist_directory):
         """Create & Persist Chroma DB Vector Store."""
         try:
             logging.info("---------Creating ChromaDB Vector Store -----------")
 
             persist_path = Path(persist_directory)
             if not persist_path.is_absolute():
-                persist_path = Path.cwd() / "Database" / persist_path
+                persist_path = Path.cwd() / persist_path
             persist_path.mkdir(parents=True, exist_ok=True)
 
             vector_store = Chroma.from_documents(
@@ -402,23 +402,23 @@ class DataTransformation:
 
     # app/src/RAG_Pipeline/components/data_transformation.py
 
-    def load_vector_store(
-        self,
-        persist_directory: str,
-        embedding_function=None,
-    ) -> Chroma:
-        """
-        Reopen a persisted Chroma vector store written by ``create_vector_store``.
+    # def load_vector_store(
+    #     self,
+    #     persist_directory: str,
+    #     embedding_function=None,
+    # ) -> Chroma:
+    #     """
+    #     Reopen a persisted Chroma vector store written by ``create_vector_store``.
 
-        ``persist_directory`` should match the ``file_id`` used during ingestion.
-        """
-        if embedding_function is None:
-            # Must be the SAME embedding model used at ingest time.
-            embedding_function = self._get_embedding_model()
+    #     ``persist_directory`` should match the ``file_id`` used during ingestion.
+    #     """
+    #     if embedding_function is None:
+    #         # Must be the SAME embedding model used at ingest time.
+    #         embedding_function = self._get_embedding_model()
 
-        print('=========================' + persist_directory + "======================")
+    #     print('=========================' + persist_directory + "======================")
 
-        return Chroma(
-            persist_directory=persist_directory,
-            embedding_function=embedding_function,
-        )
+    #     return Chroma(
+    #         persist_directory=persist_directory,
+    #         embedding_function=embedding_function,
+    #     )

@@ -29,6 +29,7 @@ import {
 } from '@mui/icons-material';
 
 import { DocumentService } from '../../services/DocumentService'; // adjust path
+import ToastProvider from '../../components/toast/ToastProvider';
 
 /** Format bytes -> human readable */
 const formatBytes = (bytes) => {
@@ -144,7 +145,8 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
           err?.message ||
           'Upload failed';
         setUploadError(msg);
-        showToast(msg, 'error');
+        // showToast(msg, 'error');
+        toast.error(msg);
       } finally {
         setUploading(false);
         setUploadProgress(0);
