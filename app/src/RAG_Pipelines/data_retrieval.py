@@ -1,51 +1,39 @@
-import shutil
 import sys
-import uuid
 import os
-import json
 
 
-from collections import Counter
 from pathlib import Path
-from typing import Any, Dict, List, Optional, AsyncGenerator, Iterator
+from typing import Any, List
 from dataclasses import dataclass
 
 
-from fastapi import UploadFile
-from sqlalchemy.orm import Session
-
-from langchain_core.messages import HumanMessage
-# from langchain_ollama import ChatOllama
-from langchain_groq import ChatGroq
 from langchain_core.documents import Document
 from sentence_transformers import CrossEncoder
 from rank_bm25 import BM25Okapi
 
-from app.src.RAG_Pipeline.exception import CustomException
-from app.src.RAG_Pipeline.logger import logging
-from app.src.RAG_Pipeline.components.data_ingestion import DataIngestion
-from app.src.RAG_Pipeline.components.data_transformation import DataTransformation
-from app.src.RAG_Pipeline.utils import export_token_count_message_to_json
-from app.services.agent_service import AgentService
+from app.src.exception import CustomException
+from app.src.logger import logging
+from app.src.RAG_Pipelines.data_transformation import DataTransformation
 from langchain_chroma import Chroma
 from dotenv import load_dotenv
 
 load_dotenv()
 
-def _truthy(value: str) -> bool:
-    return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
+# def _truthy(value: str) -> bool:
+#     return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
 
-TEMP_UPLOAD_DIR = Path("./temp_uploads")
+TEMP_UPLOAD_DIR = Path(os.getenv('DOC_UPLOAD_PATH', './temp_uploads'))
 TEMP_UPLOAD_DIR.mkdir(exist_ok=True)
 
-VECTOR_STORE_ROOT = Path(os.getenv("VECTOR_STORE_ROOT", "./vector_stores"))
+VECTOR_STORE_ROOT = Path(os.getenv("VECTOR_DB_ENDPOINT", "./vector_store"))
 VECTOR_STORE_ROOT.mkdir(exist_ok=True)
-_SUPPORTS_VISION_ENV = _truthy(os.getenv("LLM_SUPPORTS_VISION", "false"))
+# _SUPPORTS_VISION_ENV = _truthy(os.getenv("LLM_SUPPORTS_VISION", "false"))
 
 
 os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
-RRF_K = os.getenv("RRF_K")
+RRF_K = os.getenv("RRF_K", 60)
+RERANKER_MODEL_NAME = os.getenv('RERANKER_MODEL_NAME')
 
 
 # Initialize the model at the class __init__ or module level (global loading only once)
@@ -70,8 +58,9 @@ class DataRetrievalConfig:
 class DataRetrieval:
 
     def __init__(self):
-        pass
+        # pass
         # self.data_transformation_config = DataTransformation()
+        self.data_transformer = DataTransformation()
 
 
 
@@ -80,6 +69,14 @@ class DataRetrieval:
     def _tokenize(self, text: str) -> List[str]:
         """Simple whitespace + lowercase tokenizer for BM25."""
         return [t for t in text.lower().split() if t]
+
+
+    def _get_reranker(self):
+        global _RERANKER_MODEL
+        if _RERANKER_MODEL is None:
+            # Note: Using a lightweight model here to balance speed and performance
+            _RERANKER_MODEL = CrossEncoder(RERANKER_MODEL_NAME)
+        return _RERANKER_MODEL
 
 
     
@@ -96,7 +93,7 @@ class DataRetrieval:
             """
             if embedding_function is None:
                 # Must be the SAME embedding model used at ingest time.
-                embedding_function = self._get_embedding_model()
+                embedding_function = self.data_transformer._get_embedding_model()
     
             print('=========================' + persist_directory + "======================")
     
@@ -125,8 +122,8 @@ class DataRetrieval:
         because generate_answer needs ``doc.metadata['original_content']``).
         """
 
-        persist_dir = "Database" / VECTOR_STORE_ROOT / file_id
-        # print(Path(persist_dir))
+        persist_dir = VECTOR_STORE_ROOT / file_id
+        print(Path(persist_dir))
         if not persist_dir.is_dir():
             raise CustomException(
                 FileNotFoundError(f"No vector store found for file_id={file_id}"),
@@ -259,7 +256,7 @@ class DataRetrieval:
             Top-`k` Document objects after RRF fusion.
         """
         
-        persist_dir = "Database" / VECTOR_STORE_ROOT / file_id
+        persist_dir = VECTOR_STORE_ROOT / file_id
         if not persist_dir.is_dir():
             raise CustomException(
                 FileNotFoundError(f"No vector store found for Collection_id={file_id}"),
@@ -325,104 +322,3 @@ class DataRetrieval:
             raise CustomException(exc, sys)
 
 
-
-
-
-
-
-
-
-
-
-
-    
-
-
-
-
-    # ================================================================== #
-    # HELPERS
-    # ================================================================== #
-    @staticmethod
-    def _doc_to_summary(doc: Any) -> Dict[str, Any]:
-        """Trim a chunk Document to a lightweight response summary."""
-        meta = dict(doc.metadata or {})
-        # Drop the heavy original_content blob from the API response
-        meta.pop("original_content", None)
-        return {
-            "content": doc.page_content,
-            "metadata": meta,
-        }
-
-    # @staticmethod
-    # def _truthy(value: str) -> bool:
-    #     return str(value).strip().lower() in {"1", "true", "yes", "y", "on"}
-
-    @staticmethod
-    def _detect_image_mime(b64: str) -> str:
-        """Best-effort mime detection from a base64 payload header."""
-        if not b64:
-            return "image/jpeg"
-        head = b64[:12]
-        if head.startswith("/9j/"):
-            return "image/jpeg"
-        if head.startswith("iVBORw0KGgo"):
-            return "image/png"
-        if head.startswith("R0lGOD"):
-            return "image/gif"
-        if head.startswith("UklGR"):
-            return "image/webp"
-        return "image/jpeg"
-
-    @staticmethod
-    def _generate_file_id() -> str:
-        return f"doc_{uuid.uuid4().hex}"
-
-    @staticmethod
-    async def _persist_upload(file: UploadFile, file_id: str) -> Path:
-        suffix = Path(file.filename or "").suffix or ".pdf"
-        target = TEMP_UPLOAD_DIR / f"{file_id}{suffix}"
-        with target.open("wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        return target
-
-    @staticmethod
-    def _serialise_element(el: Any) -> Dict[str, Any]:
-        if hasattr(el, "to_dict") and callable(el.to_dict):
-            return el.to_dict()
-        if hasattr(el, "as_dict") and callable(el.as_dict):
-            return el.as_dict()
-        return {
-            "element_id": getattr(el, "id", None),
-            "type": type(el).__name__,
-            "text": getattr(el, "text", None),
-            "metadata": dict(getattr(el, "metadata", {}) or {}),
-        }
-
-    @classmethod
-    def _tail_elements(
-        cls, elements: List[Any], count: int = 5
-    ) -> List[Dict[str, Any]]:
-        if not elements:
-            return []
-        start = max(len(elements) - count, 0)
-        return [cls._serialise_element(el) for el in elements[start:]]
-
-    @staticmethod
-    def _normalise_metadata(uni_type, t_count):
-        if isinstance(t_count, Counter):
-            t_count = dict(t_count)
-        if isinstance(uni_type, set):
-            uni_type = list(uni_type)
-        return uni_type, t_count
-
-    @staticmethod
-    def _cleanup(path: Optional[Path]) -> None:
-        if path and path.exists():
-            try:
-                path.unlink()
-                logging.info("Removed temporary file: %s", path)
-            except OSError as exc:
-                logging.warning("Could not remove temp file %s: %s", path, exc)
-
-    

@@ -1,6 +1,8 @@
 pandas
 scikit-learn
 rank_bm25
+joblib
+pyyaml
 
 unstructured[all-docs]
 langchain_chroma 

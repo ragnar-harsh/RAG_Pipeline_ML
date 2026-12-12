@@ -9,15 +9,19 @@ from app.models.pydantic_models import IngestResponse, QueryRequest, QueryRespon
 from app.services.rag_service import RAGService
 from app.services.document_service import DocumentService
 from app.services.agent_service import AgentService
+from app.src.RAG_Pipelines.data_retrieval import DataRetrieval
+
+from app.core.database import get_db
+
 from app.src.exception import CustomException
 from app.src.logger import logging
-from app.core.database import get_db
 
 
 router = APIRouter(prefix="/RAG", tags=["RAG Pipeline API"])
 service = RAGService()
 agent_service = AgentService()
 document_service = DocumentService()
+retrieval_service = DataRetrieval()
 
 
 @router.post("/ingest", response_model=IngestResponse, status_code=200)
@@ -86,7 +90,7 @@ async def retrieve_chunks(payload: QueryRequest, db: Session = Depends(get_db)):
     """Return the top-k chunks (no LLM generation)."""
     try:
         collection_id = agent_service.get_collection_id(db, payload.agent_id)
-        docs = service.retrieve(
+        docs = retrieval_service.retrieve(
             file_id=collection_id, query=payload.query, k=payload.k
         )
     except CustomException as exc:
@@ -106,7 +110,7 @@ async def retrieve_chunks(payload: QueryRequestHybrid, db: Session = Depends(get
     """Return the top-k chunks (no LLM generation)."""
     try:
         collection_id = agent_service.get_collection_id(db, payload.agent_id)
-        docs = service.retrieve_hybrid(
+        docs = retrieval_service.retrieve_hybrid(
             file_id=collection_id, query=payload.query, k=payload.k,
             keyword_filters=payload.keyword_filter, candidate_k=payload.candidate_k
         )
@@ -195,6 +199,20 @@ async def query_document_stream(
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+#################################################
+# Helper Functions
+##################################################
 
 def _file_size_bytes(upload: UploadFile) -> int:
     """Return file size without consuming the stream."""

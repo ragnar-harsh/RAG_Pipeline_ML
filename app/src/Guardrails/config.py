@@ -22,7 +22,7 @@ def _env_float(key: str, default: float) -> float:
 @dataclass
 class LoggingConfig:
     # Where audit logs are written (folder requested by user)
-    log_dir: str = os.getenv("GUARDRAIL_LOG_DIR", "guardrail-logs")
+    log_dir: str = os.getenv("GUARDRAIL_LOG_DIR", "/logs/guardrail-logs")
     log_file: str = os.getenv("GUARDRAIL_LOG_FILE", "guardrails-audit.log")
     error_file: str = os.getenv("GUARDRAIL_ERROR_FILE", "guardrails-errors.log")
     level: str = os.getenv("GUARDRAIL_LOG_LEVEL", "INFO")

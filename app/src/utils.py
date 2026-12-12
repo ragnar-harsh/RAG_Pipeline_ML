@@ -12,8 +12,8 @@ from dotenv import load_dotenv
 
 from langchain_core.messages import HumanMessage
 
-from app.src.RAG_Pipeline.exception import CustomException
-from app.src.RAG_Pipeline.logger import logging
+from app.src.exception import CustomException
+from app.src.logger import logging
 
 
 load_dotenv()

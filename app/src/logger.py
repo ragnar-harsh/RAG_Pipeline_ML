@@ -6,7 +6,7 @@ from datetime import datetime
 LOG_FILE = f"{datetime.now().strftime('%d_%m_%Y_%H_%M_%S')}.log"
 
 # log_dir = os.path.join(os.getcwd(), "logs", LOG_FILE)
-log_dir = os.path.join(os.getcwd(), "logs")
+log_dir = os.path.join(os.getcwd(), "logs/RAG/")
 
 os.makedirs(log_dir, exist_ok=True)
 

@@ -178,8 +178,8 @@ export const ProjectAgents = () => {
 
   const handleOpenChat = () => {
     if (!selected) return;
-    const query = new URLSearchParams({ stream: String(streamChat) }).toString();
-    navigate(`./${getId(selected)}/Chat?${query}`);
+    // const query = new URLSearchParams({ stream: String(streamChat) }).toString();
+    navigate(`./${getId(selected)}/Chat`);
   };
 
   // ---- Render ----
@@ -399,7 +399,7 @@ export const ProjectAgents = () => {
                     }}
                   />
 
-                  <Tooltip title="Toggle streaming responses vs. standard (non-streaming) chat">
+                  {/* <Tooltip title="Toggle streaming responses vs. standard (non-streaming) chat">
                     <FormControlLabel
                       control={
                         <Switch
@@ -430,7 +430,7 @@ export const ProjectAgents = () => {
                         border: '1px solid rgba(255,255,255,0.12)',
                       }}
                     />
-                  </Tooltip>
+                  </Tooltip> */}
 
                   <Chip
                     icon={<SettingsIcon fontSize="small" />}
