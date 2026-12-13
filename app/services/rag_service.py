@@ -454,13 +454,16 @@ class RAGService:
         k: int = 3,
         keyword_filter: List[str] | None = None,
         candidate_k: int = 10,
+        request_id: str | None = None,          # <-- ADD
+
     ) -> AsyncGenerator[str, None]:
         """
         Full RAG (retrieve → guardrails → stream generation).
         Yields SSE-formatted ``data: ...\\n\\n`` frames.
         """
 
-        request_id = str(uuid.uuid4())      # <-- trace id for the whole chain
+        # request_id = str(uuid.uuid4())      # <-- trace id for the whole chain
+        request_id = request_id or str(uuid.uuid4())
         pipe = get_pipeline()
         audit = AuditLogger("Pipeline", "orchestrator", request_id)
 
