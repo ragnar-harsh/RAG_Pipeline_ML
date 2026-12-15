@@ -12,6 +12,7 @@ Why this exists:
 import json
 import uuid
 from typing import Any, Dict, List, Tuple
+import asyncio
 
 
 async def _consume_sse(gen) -> Tuple[str, List[Any], Dict[str, Any]]:
@@ -76,7 +77,7 @@ def run_rag_sync(
           "error": str | None,
         }
     """
-    import asyncio
+
 
     request_id = str(uuid.uuid4())
 

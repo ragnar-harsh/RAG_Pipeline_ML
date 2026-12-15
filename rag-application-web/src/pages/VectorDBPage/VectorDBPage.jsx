@@ -1,5 +1,5 @@
 // src/pages/VectorDBsPage.jsx
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Typography,
@@ -20,7 +20,6 @@ import {
   TextField,
   CircularProgress,
   Alert,
-  Snackbar,
   Chip,
   InputAdornment,
   TablePagination,
@@ -631,26 +630,6 @@ const VectorDBsPage = () => {
           </Button>
         </DialogActions>
       </Dialog>
-
-      {/* <Snackbar
-        open={toast.open}
-        autoHideDuration={3500}
-        onClose={() => setToast((t) => ({ ...t, open: false }))}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      >
-        <Alert
-          severity={toast.severity}
-          onClose={() => setToast((t) => ({ ...t, open: false }))}
-          sx={{
-            background: toast.severity === 'error' ? 'rgba(255,60,90,0.15)' : 'rgba(0,255,136,0.15)',
-            border: `1px solid ${toast.severity === 'error' ? 'rgba(255,60,90,0.4)' : 'rgba(0,255,136,0.4)'}`,
-            color: '#fff',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          {toast.msg}
-        </Alert>
-      </Snackbar> */}
     </Box>
   );
 };
