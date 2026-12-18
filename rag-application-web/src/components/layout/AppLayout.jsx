@@ -4,6 +4,7 @@ import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import TopNavbar from './TopNavbar';
 import AppSidebar from './AppSidebar';
+import ErrorBoundary from '../layout/ErrorBoundary';
 
 const SIDEBAR_WIDTH = 260;
 const SIDEBAR_COLLAPSED_WIDTH = 76;
@@ -75,7 +76,9 @@ const AppLayout = () => {
             p: 3,
           }}
         >
-          <Outlet />
+          <ErrorBoundary>
+            <Outlet />
+          </ErrorBoundary>
         </Box>
       </Box>
     </Box>

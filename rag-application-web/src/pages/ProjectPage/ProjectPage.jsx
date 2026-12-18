@@ -2,7 +2,8 @@
 import React from 'react';
 import { Box, Typography, Paper } from '@mui/material';
 
-const ProjectsPage = () => (
+const ProjectsPage = () => {
+  throw new Error();
   <Box>
     <Typography
       variant="h4"
@@ -31,6 +32,6 @@ const ProjectsPage = () => (
       </Typography>
     </Paper>
   </Box>
-);
+};
 
 export default ProjectsPage;

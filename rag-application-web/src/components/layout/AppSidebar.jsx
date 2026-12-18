@@ -46,7 +46,7 @@ const AppSidebar = ({
   const content = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', pt: 1 }}>
       {/* Section label */}
-      {!collapsed && (
+      {/* {!collapsed && (
         <Typography
           variant="overline"
           sx={{
@@ -60,7 +60,7 @@ const AppSidebar = ({
         >
           Navigation
         </Typography>
-      )}
+      )} */}
 
       <List sx={{ px: 1, pt: 0.5, flex: 1 }}>
         {NAV_ITEMS.map((item) => {
