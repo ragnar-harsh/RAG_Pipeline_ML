@@ -59,7 +59,8 @@ async def ingest_document(
                 file_size_bytes=_file_size_bytes(file),
                 title=Path(result["filename"]).stem,
                 summary=result.get("summary") or "",
-                checksum=result.get("checksum") or _checksum_from_file_id(result["file_id"]),
+                checksum=result.get("checksum") or _checksum_from_file_id(result["collection_id"]),
+                doc_id=result.get("doc_id"),
                 agent_id=agent_id,
             )
             document_service.create(db, document_payload)
@@ -67,7 +68,7 @@ async def ingest_document(
         except Exception as db_exc:
             # Pipeline succeeded — don't fail the request over a DB write.
             # Log and surface via result so callers know.
-            logging.exception("Failed to persist document record for %s", result.get("file_id"))
+            logging.exception("Failed to persist document record for %s", result.get("collection_id"))
             result["document_record_created"] = False
             result["document_record_error"] = str(db_exc)
             return result

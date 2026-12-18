@@ -187,6 +187,7 @@ class DocumentBase(BaseModel):
     title: Optional[str] = None
     summary: Optional[str] = None
     checksum: Optional[str] = None
+    doc_id: str
     agent_id: int
 
 class DocumentCreate(DocumentBase):
@@ -345,3 +346,14 @@ class QueryResponse(BaseModel):
     answer: Optional[str] = None
     sources: List[RetrievedChunk]
     # raw_retrieval: Any = None
+
+
+
+
+
+
+class APIResponseDto(BaseModel):
+    success: bool
+    message: Optional[str] = None
+    detail: Optional[str] = None
+

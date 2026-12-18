@@ -236,7 +236,7 @@ class DataTransformation:
 
 
 
-    def summarize_chunks(self, chunks):
+    def summarize_chunks(self, chunks, doc_id, source_name):
         """Process All Chunks with AI Summaries"""
         logging.info("Processing Chunks with AI Summaries")
 
@@ -282,16 +282,30 @@ class DataTransformation:
 
                 
                 # Create LangChain Document with Rich Metadata
+                # doc = Document(
+                #     page_content=enhanced_content,
+                #     metadata = {
+                #         "original_content": json.dumps({
+                #             "raw_text": content_data['text'],
+                #             "tables_html": content_data['tables'],
+                #             "images_base64": content_data['images']
+                #         })
+                #     }
+                # )
+
                 doc = Document(
-                    page_content=enhanced_content,
-                    metadata = {
-                        "original_content": json.dumps({
-                            "raw_text": content_data['text'],
-                            "tables_html": content_data['tables'],
-                            "images_base64": content_data['images']
-                        })
-                    }
-                )
+                        page_content=enhanced_content,
+                        metadata={
+                            "doc_id": doc_id,
+                            "source": source_name,
+                            "chunk_index": i,
+                            "original_content": json.dumps({
+                                "raw_text": content_data["text"],
+                                "tables_html": content_data["tables"],
+                                "images_base64": content_data["images"],
+                            }),
+                        },
+                    )
 
                 langchain_documents.append(doc)
 
@@ -351,9 +365,22 @@ class DataTransformation:
                 persist_path = Path.cwd() / persist_path
             persist_path.mkdir(parents=True, exist_ok=True)
 
+            # vector_store = Chroma.from_documents(
+            #     documents=documents,
+            #     embedding=self._get_embedding_model(),
+            #     persist_directory=str(persist_path),
+            #     collection_metadata={"hnsw:space": "cosine"},
+            # )
+
+            ids = [
+                f"{doc.metadata['doc_id']}_{doc.metadata.get('chunk_index', idx)}"
+                for idx, doc in enumerate(documents)
+            ]
+
             vector_store = Chroma.from_documents(
                 documents=documents,
                 embedding=self._get_embedding_model(),
+                ids=ids,
                 persist_directory=str(persist_path),
                 collection_metadata={"hnsw:space": "cosine"},
             )
@@ -361,6 +388,23 @@ class DataTransformation:
             logging.info("-------- Finished Creating Vector Store ----------")
             logging.info(f"Vector Store Created & Saved to - {persist_path}")
             return vector_store
+
+        except Exception as e:
+            raise CustomException(e, sys)
+
+
+
+    async def delete_document_from_store(self, persist_directory: str, doc_id: str):
+        try:
+            persist_path = Path(persist_directory)
+            if not persist_path.is_absolute():
+                persist_path = Path.cwd() / persist_path
+    
+            vector_store = Chroma(
+                persist_directory=str(persist_path),
+                embedding_function=self._get_embedding_model(),
+            )
+            return vector_store._collection.delete(where={"doc_id": doc_id})
 
         except Exception as e:
             raise CustomException(e, sys)

@@ -138,6 +138,7 @@ class Document(Base):
     checksum = Column(String)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+    doc_id = Column(String, unique=True)
     isActive = Column(Boolean, default=True)
     
     # Relationships

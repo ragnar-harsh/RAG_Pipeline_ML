@@ -1,3 +1,4 @@
+import hashlib
 import json as _json
 import uuid
 import shutil
@@ -92,15 +93,17 @@ class RAGService:
 
         agent_service = AgentService()
 
-        file_id = agent_service.get_collection_id(db, agent_id)
+        collection_id = agent_service.get_collection_id(db, agent_id)
         temp_file_path: Optional[Path] = None
 
         try:
-            temp_file_path = await self._persist_upload(file, file_id)
+            temp_file_path = await self._persist_upload(file, collection_id)
             logging.info(
-                "Processing file_id=%s filename=%s project=%s",
-                file_id, file.filename, project_name,
+                "Processing collection_id=%s filename=%s project=%s",
+                collection_id, file.filename, project_name,
             )
+            file_bytes = Path(temp_file_path).read_bytes()
+            doc_id = hashlib.sha256(file_bytes).hexdigest()
 
             # --- Ingestion ---
             elements = self.data_ingestion.partition_document(str(temp_file_path))
@@ -119,19 +122,20 @@ class RAGService:
 
             # --- Transformation ---
             chunks = self.data_transformer.create_chunks_by_title(elements)
-            processed_chunks = self.data_transformer.summarize_chunks(chunks)
+            processed_chunks = self.data_transformer.summarize_chunks(chunks, doc_id, "wikipedia")
 
             json_path = self.data_transformer.export_chunks_to_json(
-                processed_chunks, file_name=f"{file_id}.json"
+                processed_chunks, file_name=f"{collection_id}.json"
             )
             self.data_transformer.create_vector_store(
-                processed_chunks, persist_directory=f"{VECTOR_STORE_ROOT}/{file_id}"
+                processed_chunks, persist_directory=f"{VECTOR_STORE_ROOT}/{collection_id}"
             )
 
             return {
                 "status": "success",
                 "message": "Document processed successfully",
-                "file_id": file_id,
+                "collection_id": collection_id,
+                "doc_id": doc_id,
                 "project_name": project_name,
                 "filename": file.filename,
                 "atomic_elements": len(elements),
@@ -145,7 +149,7 @@ class RAGService:
                 },
                 "artifacts": {
                     "chunks_json": str(json_path) if json_path else None,
-                    "vector_store": file_id,
+                    "vector_store": doc_id,
                 },
             }
 
@@ -161,6 +165,28 @@ class RAGService:
 
 
 
+
+
+
+    # ================================================================== #
+    # Remove Document from Vector Store
+    # ================================================================== #
+
+    async def remove_doc(self, db: Session, agent_id: int, doc_id: str):
+        try:
+            agent_service = AgentService()
+
+            collection_id = await agent_service.get_collection_id(db, agent_id)
+            store_path = f"{VECTOR_STORE_ROOT}/{collection_id}"
+
+            response = self.data_transformer.delete_document_from_store(store_path, doc_id)
+
+            print(response)
+
+            return True
+
+        except Exception as e:
+            raise CustomException(e, sys)
 
 
 

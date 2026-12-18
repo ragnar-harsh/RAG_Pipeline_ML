@@ -1,10 +1,13 @@
 import os
 import sys
+from pathlib import Path
 from dataclasses import dataclass
 from collections import Counter
 
 from app.src.exception import CustomException
 from app.src.logger import logging
+
+from langchain_chroma import Chroma
 
 
 # import pandas as pd
@@ -113,5 +116,17 @@ class DataIngestion:
         except Exception as ex:
             # logging.error(f'Error Occured during collecting Images & Tables - {ex}')
             raise CustomException(ex, sys)
+
+
+    # def delete_document_from_store(self, persist_directory: str, doc_id: str, emb_function: object) -> None:
+    #     persist_path = Path(persist_directory)
+    #     if not persist_path.is_absolute():
+    #         persist_path = Path.cwd() / persist_path
+
+    #     vector_store = Chroma(
+    #         persist_directory=str(persist_path),
+    #         embedding_function=emb_function,
+    #     )
+    #     vector_store._collection.delete(where={"doc_id": doc_id})
 
 

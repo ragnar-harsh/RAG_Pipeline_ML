@@ -41,4 +41,4 @@ class AgentService(BaseService[Agent, AgentCreate, AgentUpdate]):
 
     @staticmethod
     def _generate_collection_id() -> str:
-        return f"doc_{uuid.uuid4().hex}"
+        return f"colln_{uuid.uuid4().hex}"

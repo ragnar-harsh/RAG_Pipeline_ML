@@ -29,7 +29,7 @@ import {
 } from '@mui/icons-material';
 
 import { DocumentService } from '../../services/DocumentService'; // adjust path
-import ToastProvider from '../../components/toast/ToastProvider';
+import toast from '../../components/toast/ToastProvider';
 
 /** Format bytes -> human readable */
 const formatBytes = (bytes) => {
@@ -156,10 +156,21 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
     [agentId, projectId, projectName, loadDocuments]
   );
 
-  const handleDelete = (id) => {
-    // TODO: wire to a delete endpoint when available
-    setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+  const handleDelete = async (id) => {
+    try {
+      const res = await DocumentService.deleteDocument(id);
+
+      if (res?.data?.success) {
+        toast.success(res?.data?.message || "Document deleted successfully");
+        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
+      } else {
+        toast.error(res?.data?.message || "Failed to delete document");
+      }
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "An error occurred while deleting");
+    }
   };
+
 
   return (
     <Box
