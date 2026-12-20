@@ -42,6 +42,8 @@ VECTOR_STORE_ROOT = Path(os.getenv("VECTOR_DB_ENDPOINT", "./vector_stores"))
 VECTOR_STORE_ROOT.mkdir(exist_ok=True)
 _SUPPORTS_VISION_ENV = _truthy(os.getenv("LLM_SUPPORTS_VISION", "false"))
 
+JSON_EXPORT = os.getenv('JSON_EXPORT', False)
+
 
 os.environ['GROQ_API_KEY'] = os.getenv('GROQ_API_KEY')
 
@@ -103,7 +105,8 @@ class RAGService:
                 collection_id, file.filename, project_name,
             )
             file_bytes = Path(temp_file_path).read_bytes()
-            doc_id = hashlib.sha256(file_bytes).hexdigest()
+            # doc_id = hashlib.sha256(file_bytes).hexdigest()
+            doc_id = f"doc_{hashlib.sha256(file_bytes).hexdigest()}"
 
             # --- Ingestion ---
             elements = self.data_ingestion.partition_document(str(temp_file_path))
@@ -124,9 +127,11 @@ class RAGService:
             chunks = self.data_transformer.create_chunks_by_title(elements)
             processed_chunks = self.data_transformer.summarize_chunks(chunks, doc_id, "wikipedia")
 
-            json_path = self.data_transformer.export_chunks_to_json(
-                processed_chunks, file_name=f"{collection_id}.json"
-            )
+            if JSON_EXPORT:
+                json_path = self.data_transformer.export_chunks_to_json(
+                    processed_chunks, file_name=f"{doc_id}.json"
+                )
+                
             self.data_transformer.create_vector_store(
                 processed_chunks, persist_directory=f"{VECTOR_STORE_ROOT}/{collection_id}"
             )
@@ -172,19 +177,16 @@ class RAGService:
     # Remove Document from Vector Store
     # ================================================================== #
 
-    async def remove_doc(self, db: Session, agent_id: int, doc_id: str):
+    async def remove_doc(self, db: Session, agent_id: int, doc_id: str) -> bool:
         try:
             agent_service = AgentService()
+            collection_id = agent_service.get_collection_id(db, agent_id)
+            if not collection_id:
+                raise ValueError(f"Collection not found for agent_id={agent_id}")
 
-            collection_id = await agent_service.get_collection_id(db, agent_id)
-            store_path = f"{VECTOR_STORE_ROOT}/{collection_id}"
-
-            response = self.data_transformer.delete_document_from_store(store_path, doc_id)
-
-            print(response)
-
+            store_path = str(Path(VECTOR_STORE_ROOT) / str(collection_id))
+            await self.data_transformer.delete_document_from_store(store_path, doc_id)
             return True
-
         except Exception as e:
             raise CustomException(e, sys)
 

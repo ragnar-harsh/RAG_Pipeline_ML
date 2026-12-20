@@ -306,7 +306,9 @@ class Artifacts(BaseModel):
 class IngestResponse(BaseModel):
     status: str
     message: str
-    file_id: str
+    # file_id: str
+    doc_id: str
+    collection_id: str
     project_name: str
     filename: str
     atomic_elements: int

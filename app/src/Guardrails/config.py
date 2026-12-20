@@ -5,6 +5,10 @@ Override any value via environment variables (12-factor friendly).
 import os
 from dataclasses import dataclass, field
 from typing import List, Dict
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=False)
 
 
 def _env_bool(key: str, default: bool) -> bool:
@@ -78,11 +82,20 @@ class InputConfig:
 @dataclass
 class RetrievalConfig:
     enable_provenance: bool = _env_bool("GR_PROVENANCE_ENABLED", True)
+    # trusted_sources: List[str] = field(
+    #     default_factory=lambda: os.getenv(
+    #         "GR_TRUSTED_SOURCES", "internal-wiki,confluence,official-docs"
+    #     ).split(",")
+    # )
+    # def _parse_csv_env(arg1, arg2):
+    #     ...
+    
+
     trusted_sources: List[str] = field(
-        default_factory=lambda: os.getenv(
+        default_factory=lambda: _parse_csv_env(
             "GR_TRUSTED_SOURCES", "internal-wiki,confluence,official-docs"
-        ).split(",")
-    )
+        )
+)
     max_doc_age_days: int = _env_int("GR_MAX_DOC_AGE_DAYS", 365)
 
     enable_reranker_safety: bool = _env_bool("GR_RERANK_SAFETY_ENABLED", True)
@@ -96,7 +109,10 @@ class RetrievalConfig:
 
     enable_context_fencing: bool = _env_bool("GR_CONTEXT_FENCE_ENABLED", True)
     # config.py RetrievalConfig
-    require_source: bool = _env_bool("GR_PROVENANCE_REQUIRE_SOURCE", False)
+    require_source: bool = _env_bool("GR_PROVENANCE_REQUIRE_SOURCE", True)
+
+
+    
 
 
 @dataclass
@@ -151,8 +167,24 @@ def get_config() -> GuardrailConfig:
     return _config
 
 
+# def reload_config() -> GuardrailConfig:
+#     """Force a config reload (useful in tests)."""
+#     global _config
+#     _config = GuardrailConfig()
+#     return _config
+
 def reload_config() -> GuardrailConfig:
-    """Force a config reload (useful in tests)."""
     global _config
+    load_dotenv(override=True)
     _config = GuardrailConfig()
     return _config
+
+def _parse_csv_env(key: str, default: str) -> List[str]:
+    raw = os.getenv(key, default)
+    return [
+        item.strip().strip('"').strip("'")
+        for item in raw.split(",")
+        if item.strip().strip('"').strip("'")
+    ]
+
+print("TRUSTED_SOURCES:", get_config().retrieval.trusted_sources)

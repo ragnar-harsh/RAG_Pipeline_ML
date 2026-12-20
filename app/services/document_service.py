@@ -11,7 +11,7 @@ class DocumentService(BaseService[Document, DocumentCreate, DocumentUpdate]):
         super().__init__(Document)
     
     def get_by_agent_id(self, db: Session, agent_id: int) -> List[Document]:
-        return db.query(Document).filter(Document.agent_id == agent_id).all()
+        return db.query(Document).filter(Document.agent_id == agent_id, Document.isActive.is_(True)).all()
     
     def get_by_document_id(self, db: Session, document_id: UUID) -> Optional[Document]:
         return db.query(Document).filter(Document.document_id == document_id).first()

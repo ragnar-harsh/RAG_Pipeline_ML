@@ -16,7 +16,6 @@ import {
   Alert,
   LinearProgress,
   Tooltip,
-  Snackbar,
   CircularProgress,
 } from '@mui/material';
 import {
@@ -29,7 +28,8 @@ import {
 } from '@mui/icons-material';
 
 import { DocumentService } from '../../services/DocumentService'; // adjust path
-import toast from '../../components/toast/ToastProvider';
+import { toast } from '../../components/toast/ToastProvider';
+import DeleteConfirmation from '../../components/common/DeleteConfirmation'; // adjust path
 
 /** Format bytes -> human readable */
 const formatBytes = (bytes) => {
@@ -78,10 +78,9 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
   const [chunkSize, setChunkSize] = useState(512);
   const [useHybridSearch, setUseHybridSearch] = useState(true);
 
-  const [toast, setToast] = useState({ open: false, msg: '', severity: 'success' });
-
-  const showToast = (msg, severity = 'success') =>
-    setToast({ open: true, msg, severity });
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState(null); // doc | null
+  const [deleting, setDeleting] = useState(false);
 
   // ---- Load documents for this agent ----
   const loadDocuments = useCallback(async () => {
@@ -102,6 +101,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
         err?.message ||
         'Failed to load documents';
       setDocsError(msg);
+      toast.error('Failed to load documents', msg);
     } finally {
       setLoadingDocs(false);
     }
@@ -136,7 +136,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
             }
           },
         });
-        showToast(`"${file.name}" ingested successfully`, 'success');
+        toast.success(`"${file.name}" ingested successfully`);
         await loadDocuments();
       } catch (err) {
         const msg =
@@ -145,8 +145,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
           err?.message ||
           'Upload failed';
         setUploadError(msg);
-        // showToast(msg, 'error');
-        toast.error(msg);
+        toast.error('Upload failed', msg);
       } finally {
         setUploading(false);
         setUploadProgress(0);
@@ -156,21 +155,33 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
     [agentId, projectId, projectName, loadDocuments]
   );
 
-  const handleDelete = async (id) => {
-    try {
-      const res = await DocumentService.deleteDocument(id);
-
-      if (res?.data?.success) {
-        toast.success(res?.data?.message || "Document deleted successfully");
-        setDocuments((prev) => prev.filter((doc) => doc.id !== id));
-      } else {
-        toast.error(res?.data?.message || "Failed to delete document");
-      }
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "An error occurred while deleting");
-    }
+  // ---- Delete (opens confirmation dialog) ----
+  const handleDelete = (doc) => {
+    setDeleteTarget(doc);
   };
 
+  // ---- Actual delete after confirmation ----
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await DocumentService.deleteDocument(deleteTarget.id);
+
+      if (res?.data?.success) {
+        toast.success(res?.data?.message || 'Document deleted successfully');
+        setDocuments((prev) => prev.filter((doc) => doc.id !== deleteTarget.id));
+        setDeleteTarget(null);
+      } else {
+        toast.error(res?.data?.message || 'Failed to delete document');
+      }
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.message || 'An error occurred while deleting'
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
     <Box
@@ -389,7 +400,7 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
                   <IconButton
                     edge="end"
                     size="small"
-                    onClick={() => handleDelete(doc.id)}
+                    onClick={() => handleDelete(doc)}
                     sx={{ color: 'rgba(255,255,255,0.5)', '&:hover': { color: '#ff4444' } }}
                   >
                     <DeleteIcon fontSize="small" />
@@ -505,30 +516,16 @@ const ConfigPanel = ({ agentId, projectId, projectName, onClose }) => {
         />
       </Box>
 
-      <Snackbar
-        open={toast.open}
-        autoHideDuration={3500}
-        onClose={() => setToast((t) => ({ ...t, open: false }))}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      >
-        <Alert
-          severity={toast.severity}
-          onClose={() => setToast((t) => ({ ...t, open: false }))}
-          sx={{
-            background:
-              toast.severity === 'error'
-                ? 'rgba(255,60,90,0.15)'
-                : 'rgba(0,229,255,0.15)',
-            border: `1px solid ${
-              toast.severity === 'error' ? 'rgba(255,60,90,0.4)' : 'rgba(0,229,255,0.4)'
-            }`,
-            color: '#fff',
-            backdropFilter: 'blur(12px)',
-          }}
-        >
-          {toast.msg}
-        </Alert>
-      </Snackbar>
+      {/* Delete confirmation dialog */}
+      <DeleteConfirmation
+        open={!!deleteTarget}
+        onClose={() => (!deleting ? setDeleteTarget(null) : null)}
+        onConfirm={confirmDelete}
+        loading={deleting}
+        title="Delete document?"
+        itemName={deleteTarget?.name}
+        message="This will permanently remove the document and its embeddings from this agent. This action cannot be undone."
+      />
     </Box>
   );
 };

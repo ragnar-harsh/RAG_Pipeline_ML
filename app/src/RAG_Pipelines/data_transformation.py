@@ -394,20 +394,41 @@ class DataTransformation:
 
 
 
-    async def delete_document_from_store(self, persist_directory: str, doc_id: str):
+
+
+    async def delete_document_from_store(self, persist_directory: str, doc_id: str) -> None:
         try:
             persist_path = Path(persist_directory)
             if not persist_path.is_absolute():
                 persist_path = Path.cwd() / persist_path
-    
+
             vector_store = Chroma(
                 persist_directory=str(persist_path),
                 embedding_function=self._get_embedding_model(),
             )
-            return vector_store._collection.delete(where={"doc_id": doc_id})
+            # Verify at least one chunk exists before treating delete as a no-op success
+            existing = vector_store._collection.get(where={"doc_id": doc_id}, limit=1)
+            if not existing or not existing.get("ids"):
+                raise ValueError(f"No chunks found in vector store for doc_id='{doc_id}'")
 
+            vector_store._collection.delete(where={"doc_id": doc_id})
         except Exception as e:
             raise CustomException(e, sys)
+
+    # async def delete_document_from_store(self, persist_directory: str, doc_id: str):
+    #     try:
+    #         persist_path = Path(persist_directory)
+    #         if not persist_path.is_absolute():
+    #             persist_path = Path.cwd() / persist_path
+    
+    #         vector_store = Chroma(
+    #             persist_directory=str(persist_path),
+    #             embedding_function=self._get_embedding_model(),
+    #         )
+    #         return vector_store._collection.delete(where={"doc_id": doc_id})
+
+    #     except Exception as e:
+    #         raise CustomException(e, sys)
 
     # def create_vector_store(self, documents, persist_directory="chroma_db"):
 
