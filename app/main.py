@@ -1,3 +1,5 @@
+import os 
+
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -13,6 +15,10 @@ from app.api.v1 import (
 
 from .core.database import Base, engine
 
+
+# Ensure SECRET_KEY is set
+if "SECRET_KEY" not in os.environ:
+    raise RuntimeError("SECRET_KEY environment variable is required")
 
 
 # Create Tables
