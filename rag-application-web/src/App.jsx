@@ -5,9 +5,8 @@ import { ThemeProvider } from '@mui/material/styles';
 // import { BrowserRouter } from 'react-router-dom';
 // import { Toaster } from 'sonner';
 import { GlobalStyles, CssBaseline } from '@mui/material';
-import { ToastProvider } from './components/toast/ToastProvider';
 
-import { neonTheme } from './theme/theme';
+import { neonTheme } from './theme/Theme';
 // import { store } from './store';           // your redux store
 import { AppRoutes } from './routes/index';
 
@@ -39,16 +38,16 @@ function App() {
       <CssBaseline />
       <GlobalStyles styles={globalScrollbarStyles} />
       {/* <BrowserRouter> */}
-      <ToastProvider
+      {/* <ToastProvider
         position="bottom-right"
         duration={4000}
         maxVisible={5}
         closable
         pauseOnHover
-      >
+      > */}
 
         <AppRoutes />
-      </ToastProvider>
+      {/* </ToastProvider> */}
       {/* </BrowserRouter> */}
       {/* <Toaster richColors /> */}
     </ThemeProvider>

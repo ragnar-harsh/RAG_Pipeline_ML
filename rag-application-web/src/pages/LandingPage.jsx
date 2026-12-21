@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Box, AppBar, Toolbar, Typography, Button, IconButton, useMediaQuery, useTheme, Drawer, List, ListItem, ListItemText } from '@mui/material';
-import { Menu, Close, GitHub, LinkedIn, Twitter } from '@mui/icons-material';
+import { Menu, Close, GitHub, LinkedIn, Twitter, Refresh } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { HeroSection } from '../components/landing/HeroSection';
 import { FeaturesSection } from '../components/landing/FeaturesSection';
@@ -8,7 +8,10 @@ import { HowItWorksSection } from '../components/landing/HowItWorksSection';
 import { TestimonialsSection } from '../components/landing/TestimonialsSection';
 import { CTASection } from '../components/landing/CTASection';
 import { Footer } from '../components/common/Footer';
-import { toast } from 'sonner';
+// import { toast } from 'sonner';
+import { toast } from '../components/toast/ToastProvider';
+import { NeonButton } from '../components/common/NeonButton';
+import HealthCheckService from '../services/HealthCheckService';
 
 export const LandingPage = () => {
   const navigate = useNavigate();
@@ -16,6 +19,7 @@ export const LandingPage = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,6 +34,36 @@ export const LandingPage = () => {
     { label: 'How It Works', href: '#how-it-works' },
     { label: 'Testimonials', href: '#testimonials' },
   ];
+
+
+
+  const testApiConnection = async () => {
+    try {
+      setLoading(true);
+      // Test health endpoint
+      // const response = await axios.get('http://localhost:8000/api/health');
+      await HealthCheckService.HealthCheck().then((response) => {
+        if(response?.data){
+          toast.success(response?.data?.message || "Success", response?.data?.timestamp || "");
+        }
+      });
+    } catch (err) {
+      // setError('Failed to connect to FastAPI backend');
+      toast.error('API Error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTestClick = async () => {
+    try {
+      const response = await HealthCheckService.Test();
+    //   const response = await axios.get('http://localhost:8000/api/test');
+      toast.success(`API Response: ${response.data.data}`);
+    } catch (err) {
+      toast.error('Error connecting to API');
+    }
+  };
 
   return (
     <Box sx={{ 
@@ -130,6 +164,28 @@ export const LandingPage = () => {
               >
                 Check Buttons
               </Button>
+              {/* <Button 
+                variant="contained" 
+                // onClick={() => toast.warning('My first toast')}
+                onClick={() => testApiConnection()}
+                sx={{ 
+                  background: 'linear-gradient(45deg, #00e5ff, #0091ea)',
+                  boxShadow: '0 0 20px #00e5ff44',
+                  '&:hover': {
+                    boxShadow: '0 0 40px #00e5ff66'
+                  }
+                }}
+              >
+                Check Buttons
+              </Button> */}
+              <NeonButton 
+                variant="contained" 
+                intent="Check API"
+                onClick={() => testApiConnection()}
+                startIcon={<Refresh />}
+              >
+                API Check
+              </NeonButton>
             </Box>
           )}
         </Toolbar>

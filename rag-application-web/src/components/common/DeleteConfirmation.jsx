@@ -132,3 +132,18 @@ const DeleteConfirmation = ({
 };
 
 export default DeleteConfirmation;
+
+
+
+
+{/* Delete confirmation dialog */}
+{/* <DeleteConfirmation
+open={!!deleteTarget}
+onClose={() => (!deleting ? setDeleteTarget(null) : null)}
+onConfirm={confirmDelete}
+loading={deleting}
+title="Delete document?"
+itemName={deleteTarget?.name}
+message="This will permanently remove the document and its embeddings from this agent. This action cannot be undone."
+/> */}
+
