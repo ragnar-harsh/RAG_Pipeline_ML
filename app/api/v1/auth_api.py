@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from app.core.database import get_db
-from models import User, RefreshToken
+from app.models.sql_models import User, RefreshToken
 from app.utils.security import (
     hash_password, verify_password,
     create_access_token, generate_refresh_token,

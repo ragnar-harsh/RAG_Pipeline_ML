@@ -50,9 +50,9 @@ def update_contributor(user_id: int, project_id: int, contributor: ContributorUp
 @router.delete("/{user_id}/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_contributor(user_id: int, project_id: int, db: Session = Depends(get_db)):
     # Get contributor by composite key
-    db_contributor = db.query(ContributorService.model).filter(
-        ContributorService.model.contributor_user_id == user_id,
-        ContributorService.model.project_id == project_id
+    db_contributor = db.query(ContributorsService.model).filter(
+        ContributorsService.model.contributor_user_id == user_id,
+        ContributorsService.model.project_id == project_id
     ).first()
     if not db_contributor:
         raise HTTPException(status_code=404, detail="Contributor not found")
